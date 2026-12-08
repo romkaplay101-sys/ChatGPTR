@@ -6,6 +6,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "10mb" }));
+
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "*");
   res.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -29,19 +30,22 @@ app.get("/health", (req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const history = Array.isArray(req.body.messages)
-      ? req.body.messages
-      : [];
+    const { message, history = [] } = req.body;
+
+    if (!message || typeof message !== "string") {
+      return res.status(400).json({ error: "Напиши сообщение." });
+    }
 
     const messages = [
       {
         role: "system",
         content: "Ты ChatGPTR — личный ИИ-помощник. Отвечай на русском языке, ясно, подробно и полезно. Учитывай контекст переписки."
       },
-      ...history.slice(-20).filter(message =>
-        ["user", "assistant"].includes(message.role) &&
-        typeof message.content === "string"
-      )
+      ...history.slice(-20).filter(item =>
+        ["user", "assistant"].includes(item.role) &&
+        typeof item.content === "string"
+      ),
+      { role: "user", content: message }
     ];
 
     const completion = await groq.chat.completions.create({
@@ -51,10 +55,12 @@ app.post("/api/chat", async (req, res) => {
     });
 
     res.json({
-      reply: completion.choices[0].message.content
+      reply: completion.choices[0].message.content ||
+        "Не удалось сформировать ответ."
     });
+
   } catch (error) {
-    console.error("ChatGPTR error:", error);
+    console.error("ChatGPTR Groq error:", error);
     res.status(500).json({
       error: "Не удалось получить ответ от ИИ."
     });
