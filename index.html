@@ -4,196 +4,204 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#17171c">
-<title>ChatGPTR — Твой ИИ-помощник</title>
+<meta name="theme-color" content="#090a12">
+<title>ChatGPTR</title>
 <style>
-:root {
-  --bg:#17171c; --panel:#202027; --text:#f5f5f7;
-  --muted:#a1a1ad; --border:#34343e; --accent:#8b5cf6;
-  --input:#25252d;
-}
-body.light {
-  --bg:#f7f7fa; --panel:#fff; --text:#20202a;
-  --muted:#707080; --border:#e3e3eb; --accent:#7650db;
-  --input:#fff;
-}
 *{box-sizing:border-box}
+:root{--bg:#090a12;--panel:#11121d;--panel2:#191a29;--text:#f4f4fa;--muted:#9294a8;--accent:#9b83ff;--border:#292a3b}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;height:100dvh;overflow:hidden}
-button,textarea{font:inherit}
-.app{height:100dvh;display:flex}
-.sidebar{width:265px;background:var(--panel);border-right:1px solid var(--border);padding:16px;display:flex;flex-direction:column;flex-shrink:0}
-.brand{font-size:23px;font-weight:750;margin:8px 0 25px;letter-spacing:-.7px}
-.brand span{color:var(--accent)}
-.newchat{border:1px solid var(--border);background:transparent;color:var(--text);padding:13px;border-radius:12px;text-align:left;cursor:pointer}
-.newchat:hover,.chatitem:hover{background:var(--input)}
-.side-title{font-size:12px;color:var(--muted);margin:27px 8px 10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:flex;height:100dvh}
+.sidebar{width:260px;background:#0d0e17;border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;flex-shrink:0;transition:.25s}
+.logo{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:750;margin:5px 8px 28px}
+.logo-icon{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#a78bfa,#6654d9);display:grid;place-items:center;font-size:19px}
+.new-chat{background:linear-gradient(110deg,#8c72ef,#6955ce);border:0;border-radius:12px;padding:13px;text-align:left;font-weight:650;margin-bottom:25px}
+.section-label{font-size:11px;color:var(--muted);letter-spacing:1.5px;margin:12px 9px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 11px;border-radius:10px;color:#c5c5d3;font-size:14px;cursor:pointer}
+.nav:hover,.nav.active{background:var(--panel2);color:white}
+.nav span:first-child{font-size:18px;width:21px;text-align:center}
 .history{overflow:auto;flex:1}
-.chatitem{padding:11px;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-.side-bottom{border-top:1px solid var(--border);padding-top:12px}
-.setting{width:100%;padding:12px;background:transparent;color:var(--text);border:0;text-align:left;cursor:pointer;border-radius:9px}
-.setting:hover{background:var(--input)}
+.history-item{padding:10px;border-radius:9px;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.history-item:hover{background:var(--panel2);color:white}
+.profile{border-top:1px solid var(--border);padding:16px 5px 3px;display:flex;align-items:center;gap:10px;font-size:13px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#8b70ef,#43b5bd);display:grid;place-items:center;font-weight:bold}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
-.topbar{height:58px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:12px}
-.menu{display:none;background:none;border:0;color:var(--text);font-size:23px}
-.topname{font-weight:650}
-.status{margin-left:auto;color:var(--muted);font-size:12px}
-.messages{flex:1;overflow:auto;padding:25px 18px 30px}
-.content{max-width:780px;margin:auto}
-.welcome{text-align:center;margin:12vh auto 30px}
-.logo{width:58px;height:58px;border-radius:19px;background:linear-gradient(135deg,#9b72ff,#5d36bb);display:grid;place-items:center;margin:auto auto 20px;font-size:28px;font-weight:800;color:white}
-.welcome h1{font-size:29px;margin:0 0 10px}
-.welcome p{color:var(--muted);margin:0}
-.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:28px auto;max-width:620px}
-.suggestion{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:15px;border-radius:13px;text-align:left;cursor:pointer;font-size:14px}
-.suggestion:hover{border-color:var(--accent)}
-.message{display:flex;margin:20px 0;gap:12px;align-items:flex-start}
-.avatar{width:31px;height:31px;flex-shrink:0;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:white;font-size:13px;font-weight:700}
-.message.user .avatar{background:#444451}
-.bubble{line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 0;max-width:100%}
-.message.user .bubble{background:var(--panel);padding:12px 15px;border-radius:14px}
-.composer-wrap{padding:10px 18px 18px}
-.composer{max-width:780px;margin:auto;border:1px solid var(--border);background:var(--input);border-radius:18px;padding:10px;display:flex;align-items:flex-end;gap:9px}
-textarea{flex:1;resize:none;max-height:150px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);padding:10px 5px;line-height:1.4}
-textarea::placeholder{color:var(--muted)}
-.send{width:42px;height:42px;border:0;border-radius:13px;background:var(--accent);color:white;font-size:20px;cursor:pointer}
-.send:disabled{opacity:.45}
-.disclaimer{text-align:center;color:var(--muted);font-size:11px;margin:10px auto 0}
-.typing{color:var(--muted);font-size:14px;padding:10px 0}
-@media(max-width:650px){
- .sidebar{position:fixed;z-index:5;left:-280px;top:0;bottom:0;transition:left .2s;width:265px;box-shadow:none}
- .sidebar.open{left:0;box-shadow:0 0 0 100vmax #0008}
- .menu{display:block}
- .messages{padding:18px 14px}
- .welcome{margin:12vh auto 25px}
- .welcome h1{font-size:25px}
- .suggestions{grid-template-columns:1fr}
- .composer-wrap{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+.topbar{height:65px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.top-left{display:flex;align-items:center;gap:12px}
+.model{background:var(--panel2);border:1px solid var(--border);padding:9px 13px;border-radius:10px;font-size:13px}
+.top-actions{display:flex;gap:9px}
+.small-btn{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:9px 12px}
+.content{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:35px 20px 20px}
+.welcome{width:100%;max-width:780px;margin:auto 0}
+.hero{text-align:center;margin-bottom:32px}
+.orb{width:116px;height:116px;margin:0 auto 23px;border-radius:50%;position:relative;background:radial-gradient(circle at 32% 28%,#e0caff 0%,#a68bff 13%,#7056d5 38%,#29204d 68%,#10101b 100%);box-shadow:0 0 35px #8063ed55,0 0 90px #6d4bd633;animation:float 4s ease-in-out infinite}
+.orb:before{content:"";position:absolute;inset:-10px;border:1px solid #9a80ff55;border-radius:50%;transform:rotateX(65deg) rotate(-25deg)}
+.orb:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff33;border-radius:50%;transform:rotateX(65deg) rotate(35deg)}
+@keyframes float{50%{transform:translateY(-9px);box-shadow:0 0 48px #8063ed88,0 0 110px #6d4bd655}}
+h1{font-size:36px;letter-spacing:-1.3px;margin:0 0 10px}
+.subtitle{color:var(--muted);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:30px 0}
+.prompt-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:17px;text-align:left;transition:.2s}
+.prompt-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.prompt-card b{display:block;font-size:14px;margin-bottom:7px}
+.prompt-card small{color:var(--muted);font-size:12px}
+.prompt-icon{font-size:21px;margin-bottom:12px}
+.chat{width:100%;max-width:780px;display:none;flex-direction:column;gap:20px;padding:15px 0 25px}
+.message{display:flex;gap:12px;line-height:1.65;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg-avatar{width:32px;height:32px;flex-shrink:0;border-radius:50%;background:var(--panel2);display:grid;place-items:center}
+.message.user .msg-avatar{background:#6552b9}
+.msg-body{padding-top:4px;min-width:0}
+.msg-name{font-size:12px;color:var(--muted);margin-bottom:5px}
+.typing{color:var(--muted);font-size:14px}
+.composer-wrap{padding:12px 20px 20px}
+.composer{max-width:780px;margin:auto;background:#151622;border:1px solid #37364d;border-radius:19px;padding:12px 13px;box-shadow:0 8px 35px #0005}
+#prompt{width:100%;resize:none;background:transparent;border:0;outline:0;color:white;font:15px inherit;font-family:inherit;min-height:44px;max-height:150px;padding:7px}
+#prompt::placeholder{color:#85869a}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tools{display:flex;gap:7px;align-items:center}
+.tool-btn{background:transparent;border:0;color:#a7a7ba;border-radius:9px;padding:8px 9px;font-size:13px}
+.tool-btn:hover,.tool-btn.selected{background:#29263e;color:#c8baff}
+.send{width:39px;height:39px;border:0;border-radius:12px;background:#9a82f5;color:white;font-size:19px}
+.send:disabled{opacity:.5}
+.hint{text-align:center;color:#696b7d;font-size:11px;margin-top:10px}
+.mobile-menu{display:none}
+@media(max-width:700px){
+.sidebar{position:absolute;z-index:5;left:-270px;top:0;bottom:0;box-shadow:15px 0 50px #0008}
+.sidebar.open{left:0}
+.mobile-menu{display:block}
+.topbar{padding:0 13px}
+.content{padding:25px 15px 10px}
+h1{font-size:29px}
+.orb{width:95px;height:95px}
+.cards{gap:9px}
+.prompt-card{padding:13px}
+.composer-wrap{padding:10px 11px 15px}
+.top-actions .small-btn:last-child{display:none}
 }
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-  <div class="brand">ChatGPT<span>R</span></div>
-  <button class="newchat" onclick="newChat()">＋ Новый чат</button>
-  <div class="side-title">ИСТОРИЯ</div>
-  <div class="history" id="historyList"></div>
-  <div class="side-bottom">
-    <button class="setting" onclick="toggleTheme()">◐ Сменить тему</button>
-    <button class="setting" onclick="clearHistory()">⌫ Очистить историю</button>
-    <button class="setting" onclick="about()">ⓘ О ChatGPTR</button>
-  </div>
+<div class="logo"><div class="logo-icon">✦</div>ChatGPTR</div>
+<button class="new-chat" onclick="newChat()">＋ Новый чат</button>
+<div class="section-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+<div class="nav active"><span>◈</span> Чат</div>
+<div class="nav"><span>⌘</span> Codex</div>
+<div class="nav"><span>▣</span> Проекты</div>
+<div class="nav"><span>◉</span> Память</div>
+<div class="section-label">НЕДАВНИЕ</div>
+<div class="history" id="history"></div>
+<div class="nav"><span>⚙</span> Настройки</div>
+<div class="nav"><span>?</span> Помощь и обновления</div>
+<div class="profile"><div class="avatar">U</div><div><b>Мой профиль</b><div style="color:var(--muted);font-size:11px">ChatGPTR</div></div></div>
 </aside>
 <main class="main">
-  <header class="topbar">
-    <button class="menu" onclick="toggleMenu()">☰</button>
-    <div class="topname">ChatGPTR</div>
-    <div class="status">● ИИ-помощник</div>
-  </header>
-  <section class="messages" id="messages">
-    <div class="content" id="content">
-      <div class="welcome" id="welcome">
-        <div class="logo">R</div>
-        <h1>Чем могу помочь?</h1>
-        <p>Я ChatGPTR — твой персональный ИИ-помощник.</p>
-        <div class="suggestions">
-          <button class="suggestion" onclick="suggest('Расскажи, что ты умеешь')">✨ Что ты умеешь?</button>
-          <button class="suggestion" onclick="suggest('Помоги разобраться с технологией')">💡 Помоги разобраться</button>
-          <button class="suggestion" onclick="suggest('Напиши интересную историю')">📖 Напиши историю</button>
-          <button class="suggestion" onclick="suggest('Помоги придумать новый проект')">🚀 Придумай проект</button>
-        </div>
-      </div>
-    </div>
-  </section>
-  <div class="composer-wrap">
-    <div class="composer">
-      <textarea id="input" rows="1" placeholder="Напиши сообщение..." onkeydown="handleKey(event)" oninput="resizeInput()"></textarea>
-      <button class="send" id="send" onclick="sendMessage()">↑</button>
-    </div>
-    <div class="disclaimer">ChatGPTR может иногда ошибаться. Проверяй важную информацию.</div>
-  </div>
+<header class="topbar">
+<div class="top-left">
+<button class="small-btn mobile-menu" onclick="toggleMenu()">☰</button>
+<button class="model">✦ ChatGPTR ▾</button>
+</div>
+<div class="top-actions">
+<button class="small-btn" onclick="newChat()">＋</button>
+<button class="small-btn" onclick="toggleTheme()">◐</button>
+</div>
+</header>
+<section class="content" id="content">
+<div class="welcome" id="welcome">
+<div class="hero">
+<div class="orb"></div>
+<h1>Добро пожаловать в ChatGPTR</h1>
+<div class="subtitle">Твой персональный ИИ-помощник. С чего начнём?</div>
+</div>
+<div class="cards">
+<button class="prompt-card" onclick="quickPrompt('Объясни мне сложную тему простыми словами')"><div class="prompt-icon">✧</div><b>Объяснить тему</b><small>Разберёмся даже в сложных вопросах</small></button>
+<button class="prompt-card" onclick="quickPrompt('Помоги придумать интересную идею')"><div class="prompt-icon">✦</div><b>Найти идею</b><small>Создадим что-то новое вместе</small></button>
+<button class="prompt-card" onclick="quickPrompt('Напиши для меня полезный код')"><div class="prompt-icon">⌘</div><b>Написать код</b><small>Программирование и технологии</small></button>
+<button class="prompt-card" onclick="quickPrompt('Помоги мне составить план действий')"><div class="prompt-icon">◈</div><b>Составить план</b><small>Организуем задачи и цели</small></button>
+</div>
+</div>
+<div class="chat" id="chat"></div>
+</section>
+<div class="composer-wrap">
+<div class="composer">
+<textarea id="prompt" rows="1" placeholder="Напиши сообщение ChatGPTR..." onkeydown="handleKey(event)" oninput="resizeInput(this)"></textarea>
+<div class="composer-bottom">
+<div class="tools">
+<button class="tool-btn" onclick="document.getElementById('file').click()">＋</button>
+<input type="file" id="file" hidden onchange="attachFile(this)">
+<button class="tool-btn" id="reason" onclick="this.classList.toggle('selected')">◈ Reasoning</button>
+<button class="tool-btn" onclick="startVoice()">🎙</button>
+</div>
+<button class="send" id="send" onclick="sendMessage()">↑</button>
+</div>
+<div id="attachment" style="font-size:12px;color:#b9a9ff;padding:5px"></div>
+</div>
+<div class="hint">ChatGPTR может допускать ошибки. Проверяй важную информацию.</div>
+</div>
 </main>
 </div>
 <script>
 const API_URL="https://chatgptr-api.onrender.com/api/chat";
-let chats=JSON.parse(localStorage.getItem("chatgptr_chats")||"[]");
-let currentId=null, history=[];
-const content=document.getElementById("content");
-const messages=document.getElementById("messages");
-const input=document.getElementById("input");
-const sendBtn=document.getElementById("send");
+let history=[];
+let busy=false;
+let selectedFile=null;
 
-function save(){localStorage.setItem("chatgptr_chats",JSON.stringify(chats));}
-function newChat(){
- currentId=null;history=[];renderMessages();input.value="";
- document.getElementById("sidebar").classList.remove("open");
+function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
+function toggleTheme(){document.body.classList.toggle("light")}
+function resizeInput(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,150)+"px"}
+function handleKey(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}}
+function quickPrompt(text){document.getElementById("prompt").value=text;sendMessage()}
+function attachFile(input){selectedFile=input.files[0];document.getElementById("attachment").textContent=selectedFile?"Прикреплён файл: "+selectedFile.name:""}
+function newChat(){history=[];document.getElementById("chat").innerHTML="";document.getElementById("chat").style.display="none";document.getElementById("welcome").style.display="block";document.getElementById("prompt").value="";document.getElementById("history").innerHTML="";document.getElementById("sidebar").classList.remove("open")}
+function addMessage(role,text){
+const chat=document.getElementById("chat");
+const item=document.createElement("div");
+item.className="message "+role;
+const avatar=document.createElement("div");avatar.className="msg-avatar";avatar.textContent=role==="user"?"U":"✦";
+const body=document.createElement("div");body.className="msg-body";
+const name=document.createElement("div");name.className="msg-name";name.textContent=role==="user"?"Вы":"ChatGPTR";
+const content=document.createElement("div");content.textContent=text;
+body.append(name,content);item.append(avatar,body);chat.append(item);
+document.getElementById("content").scrollTop=document.getElementById("content").scrollHeight;
+return content;
 }
-function renderMessages(){
- content.innerHTML="";
- if(!history.length){
- content.innerHTML=`<div class="welcome" id="welcome"><div class="logo">R</div><h1>Чем могу помочь?</h1><p>Я ChatGPTR — твой персональный ИИ-помощник.</p><div class="suggestions"><button class="suggestion" onclick="suggest('Расскажи, что ты умеешь')">✨ Что ты умеешь?</button><button class="suggestion" onclick="suggest('Помоги разобраться с технологией')">💡 Помоги разобраться</button><button class="suggestion" onclick="suggest('Напиши интересную историю')">📖 Напиши историю</button><button class="suggestion" onclick="suggest('Помоги придумать новый проект')">🚀 Придумай проект</button></div></div>`;
- return;
- }
- history.forEach(m=>addBubble(m.role,m.content));
- scrollDown();
-}
-function addBubble(role,text){
- const el=document.createElement("div");el.className="message "+(role==="user"?"user":"assistant");
- const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="user"?"Я":"R";
- const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
- el.append(avatar,bubble);content.appendChild(el);return bubble;
-}
-function scrollDown(){messages.scrollTop=messages.scrollHeight;}
-function suggest(text){input.value=text;sendMessage();}
-function handleKey(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}}
-function resizeInput(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,150)+"px";}
 async function sendMessage(){
- const text=input.value.trim();if(!text||sendBtn.disabled)return;
- if(!currentId)currentId=Date.now().toString();
- if(!history.length)content.innerHTML="";
- history.push({role:"user",content:text});
- addBubble("user",text);input.value="";resizeInput();scrollDown();
- sendBtn.disabled=true;
- const wait=document.createElement("div");wait.className="typing";wait.textContent="ChatGPTR печатает…";content.appendChild(wait);scrollDown();
- try{
- const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:history.slice(0,-1).slice(-20)})});
- const data=await response.json();
- if(!response.ok)throw new Error(data.error||data.message||"Ошибка сервера");
- const answer=data.reply||data.response||data.message;
- if(!answer)throw new Error("Сервер не вернул ответ");
- wait.remove();history.push({role:"assistant",content:answer});addBubble("assistant",answer);
- const existing=chats.find(c=>c.id===currentId);
- if(existing){existing.history=history;}
- else{chats.unshift({id:currentId,title:text.slice(0,45),history:history});}
- save();renderHistory();scrollDown();
- }catch(err){
- wait.remove();addBubble("assistant","Не удалось получить ответ: "+err.message+". Попробуй ещё раз.");
- }finally{sendBtn.disabled=false;input.focus();}
+if(busy)return;
+const input=document.getElementById("prompt");
+const message=input.value.trim();
+if(!message)return;
+busy=true;document.getElementById("send").disabled=true;
+document.getElementById("welcome").style.display="none";
+const chat=document.getElementById("chat");chat.style.display="flex";
+input.value="";input.style.height="auto";
+addMessage("user",message);
+const answer=addMessage("assistant","Думаю...");
+try{
+const response=await fetch(API_URL,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message:message,history:history})
+});
+if(!response.ok)throw new Error("Ошибка сервера: "+response.status);
+const data=await response.json();
+const reply=data.reply||data.response||data.content||data.message;
+if(!reply)throw new Error("Сервер не вернул текст ответа");
+answer.textContent=reply;
+history.push({role:"user",content:message},{role:"assistant",content:reply});
+const item=document.createElement("div");item.className="history-item";item.textContent=message;document.getElementById("history").prepend(item);
+}catch(error){
+answer.textContent="Не удалось получить ответ от ИИ. "+error.message+" Проверь подключение сервера.";
 }
-function renderHistory(){
- const list=document.getElementById("historyList");list.innerHTML="";
- chats.forEach(chat=>{
- const item=document.createElement("div");item.className="chatitem";item.textContent=chat.title||"Новый чат";
- item.onclick=()=>openChat(chat.id);list.appendChild(item);
- });
+busy=false;document.getElementById("send").disabled=false;
+document.getElementById("content").scrollTop=document.getElementById("content").scrollHeight;
 }
-function openChat(id){
- const chat=chats.find(c=>c.id===id);if(!chat)return;
- currentId=id;history=chat.history.slice();renderMessages();
- document.getElementById("sidebar").classList.remove("open");
+function startVoice(){
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Speech){alert("Голосовой ввод не поддерживается этим браузером.");return}
+const recognition=new Speech();recognition.lang="ru-RU";recognition.start();
+recognition.onresult=e=>{document.getElementById("prompt").value=e.results[0][0].transcript};
 }
-function clearHistory(){
- if(!confirm("Удалить всю сохранённую историю чатов?"))return;
- chats=[];save();newChat();renderHistory();
-}
-function toggleTheme(){
- document.body.classList.toggle("light");
- localStorage.setItem("chatgptr_theme",document.body.classList.contains("light")?"light":"dark");
-}
-function toggleMenu(){document.getElementById("sidebar").classList.toggle("open");}
-function about(){alert("ChatGPTR — твой персональный ИИ-помощник. Работает через сервер и модель Groq.");}
-if(localStorage.getItem("chatgptr_theme")==="light")document.body.classList.add("light");
-renderHistory();renderMessages();
 </script>
 </body>
 </html>
