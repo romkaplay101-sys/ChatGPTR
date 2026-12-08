@@ -465,7 +465,7 @@ async function streamText(element,text){
 }
   function renderCodeBlocks(element,text){
   element.textContent="";
-  const pattern=/```([a-zA-Z0-9_+#.-]*)\n([\s\S]*?)```/g;
+  const pattern=/```([^\r\n`]*)\r?\n([\s\S]*?)```/g;
   let lastIndex=0;
   let match;
 
