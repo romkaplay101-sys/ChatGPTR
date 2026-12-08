@@ -264,7 +264,11 @@ button:active {
 <header class="topbar">
 <div class="top-left">
 <button class="small-btn mobile-menu" onclick="toggleMenu()">☰</button>
-<button class="model">✦ ChatGPTR ▾</button>
+<button class="model" id="modeButton" onclick="toggleModeMenu()">✦ ChatGPTR ▾</button>
+<div class="mode-menu" id="modeMenu">
+  <button class="mode-option active" onclick="switchMode('chat')">✦ ChatGPTR</button>
+  <button class="mode-option" onclick="switchMode('codex')">⌘ CodexR</button>
+</div>
 </div>
 <div class="top-actions">
 <button class="small-btn" onclick="newChat()">＋</button>
