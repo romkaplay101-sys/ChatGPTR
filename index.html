@@ -532,9 +532,17 @@ button:active {
   background:transparent;
   color:white;
   text-align:left;
+  transition:transform .2s ease, background .2s ease;
 }
-.mode-option:hover,
-.mode-option.active{background:#29263e}
+
+.mode-option:hover{
+  transform:translateX(5px);
+  background:#29263e;
+}
+
+.mode-option.active{
+  background:#29263e;
+}
 .top-left{position:relative}
 </style>
 </head>
