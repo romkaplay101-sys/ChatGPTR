@@ -386,6 +386,7 @@ function switchMode(mode){
   document.querySelectorAll(".mode-option")[1].classList.toggle("active",mode==="codex");
 
   document.getElementById("welcome").style.display=mode==="chat"?"block":"none";
+document.getElementById("codexWelcome").style.display=mode==="codex"?"block":"none";
   document.getElementById("chat").style.display="none";
   document.getElementById("chat").innerHTML="";
 
