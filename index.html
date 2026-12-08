@@ -766,23 +766,33 @@ function toggleModeMenu(){
 function switchMode(mode){
   const menu=document.getElementById("modeMenu");
   const button=document.getElementById("modeButton");
+  const content=document.getElementById("content");
 
-  menu.classList.remove("open");
-  button.textContent=mode==="codex"?"⌘ CodexR ▾":"✦ ChatGPTR ▾";
+  content.style.opacity="0";
+  content.style.transform="translateY(12px)";
 
-  document.querySelectorAll(".mode-option")[0].classList.toggle("active",mode==="chat");
-  document.querySelectorAll(".mode-option")[1].classList.toggle("active",mode==="codex");
+  setTimeout(()=>{
+    menu.classList.remove("open");
+    button.textContent=mode==="codex"?"⌘ CodexR ▾":"✦ ChatGPTR ▾";
 
-  document.getElementById("welcome").style.display=mode==="chat"?"block":"none";
-document.getElementById("codexWelcome").style.display=mode==="codex"?"block":"none";
-  document.getElementById("chat").style.display="none";
-  document.getElementById("chat").innerHTML="";
+    document.querySelectorAll(".mode-option")[0].classList.toggle("active",mode==="chat");
+    document.querySelectorAll(".mode-option")[1].classList.toggle("active",mode==="codex");
 
-  document.getElementById("prompt").placeholder=
-    mode==="codex"?"Опиши задачу по программированию...":"Напиши сообщение ChatGPTR...";
+    document.getElementById("welcome").style.display=mode==="chat"?"block":"none";
+    document.getElementById("codexWelcome").style.display=mode==="codex"?"block":"none";
+    document.getElementById("chat").style.display="none";
+    document.getElementById("chat").innerHTML="";
 
-  window.currentMode=mode;
-  history=[];
+    document.getElementById("prompt").placeholder=
+      mode==="codex"?"Опиши задачу по программированию...":"Напиши сообщение ChatGPTR...";
+
+    window.currentMode=mode;
+    history=[];
+
+    content.style.transition="opacity .35s ease, transform .35s ease";
+    content.style.opacity="1";
+    content.style.transform="translateY(0)";
+  },180);
 }
 function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
 function toggleTheme(){document.body.classList.toggle("light")}
