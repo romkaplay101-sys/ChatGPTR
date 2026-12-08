@@ -463,6 +463,61 @@ async function streamText(element,text){
     await new Promise(resolve=>setTimeout(resolve,12));
   }
 }
+  function renderCodeBlocks(element,text){
+  element.textContent="";
+  const pattern=/```([a-zA-Z0-9_+#.-]*)\n([\s\S]*?)```/g;
+  let lastIndex=0;
+  let match;
+
+  while((match=pattern.exec(text))!==null){
+    if(match.index>lastIndex){
+      const paragraph=document.createElement("div");
+      paragraph.style.whiteSpace="pre-wrap";
+      paragraph.textContent=text.slice(lastIndex,match.index);
+      element.append(paragraph);
+    }
+
+    const block=document.createElement("div");
+    block.className="code-block";
+
+    const header=document.createElement("div");
+    header.className="code-header";
+
+    const language=document.createElement("span");
+    language.textContent=match[1]||"Код";
+
+    const copy=document.createElement("button");
+    copy.className="copy-code";
+    copy.textContent="Копировать";
+
+    const pre=document.createElement("pre");
+    const code=document.createElement("code");
+    code.textContent=match[2].replace(/\n$/,"");
+
+    copy.addEventListener("click",async()=>{
+      try{
+        await navigator.clipboard.writeText(code.textContent);
+        copy.textContent="Скопировано!";
+      }catch(error){
+        copy.textContent="Ошибка копирования";
+      }
+    });
+
+    header.append(language,copy);
+    pre.append(code);
+    block.append(header,pre);
+    element.append(block);
+
+    lastIndex=pattern.lastIndex;
+  }
+
+  if(lastIndex<text.length){
+    const paragraph=document.createElement("div");
+    paragraph.style.whiteSpace="pre-wrap";
+    paragraph.textContent=text.slice(lastIndex);
+    element.append(paragraph);
+  }
+}
 
 async function sendMessage(){
 if(busy)return;
