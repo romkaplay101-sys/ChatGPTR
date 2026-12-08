@@ -57,7 +57,26 @@ button{font:inherit;color:inherit;cursor:pointer}
     transform:translateX(0);
   }
 }
-.logo{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:750;margin:5px 8px 28px}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font-size:21px;
+  font-weight:750;
+  margin:5px 8px 28px;
+  animation:logoTextEnter .8s ease both;
+}
+
+@keyframes logoTextEnter{
+  from{
+    opacity:0;
+    transform:translateX(-12px);
+  }
+  to{
+    opacity:1;
+    transform:translateX(0);
+  }
+}
 .logo-icon{
   width:34px;
   height:34px;
