@@ -423,17 +423,20 @@ h1{font-size:29px}
 }
 
 .hero {
-  animation: heroAppear .8s ease both;
+  animation:heroAppear 1.1s cubic-bezier(.16,1,.3,1) both;
+  filter:drop-shadow(0 0 15px #8063ed22);
 }
 
 @keyframes heroAppear {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
+  from{
+    opacity:0;
+    transform:translateY(35px) scale(.92);
+    filter:blur(8px);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1);
+    filter:blur(0);
   }
 }
 
