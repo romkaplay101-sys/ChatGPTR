@@ -402,7 +402,7 @@ function resizeInput(el){el.style.height="auto";el.style.height=Math.min(el.scro
 function handleKey(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}}
 function quickPrompt(text){document.getElementById("prompt").value=text;sendMessage()}
 function attachFile(input){selectedFile=input.files[0];document.getElementById("attachment").textContent=selectedFile?"Прикреплён файл: "+selectedFile.name:""}
-function newChat(){history=[];document.getElementById("chat").innerHTML="";document.getElementById("chat").style.display="none";document.getElementById("welcome").style.display="block";document.getElementById("prompt").value="";document.getElementById("history").innerHTML="";document.getElementById("sidebar").classList.remove("open")}
+function newChat(){history=[];document.getElementById("chat").innerHTML="";document.getElementById("chat").style.display="none";document.getElementById("welcome").style.display=window.currentMode==="codex"?"none":"block";document.getElementById("codexWelcome").style.display=window.currentMode==="codex"?"block":"none";document.getElementById("prompt").value="";document.getElementById("history").innerHTML="";document.getElementById("sidebar").classList.remove("open")}
 function addMessage(role,text){
 const chat=document.getElementById("chat");
 const item=document.createElement("div");
