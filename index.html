@@ -362,7 +362,7 @@ if(!response.ok)throw new Error("Ошибка сервера: "+response.status)
 const data=await response.json();
 const reply=data.reply||data.response||data.content||data.message;
 if(!reply)throw new Error("Сервер не вернул текст ответа");
-answer.textContent=reply;
+await streamText(answer,reply);
 history.push({role:"user",content:message},{role:"assistant",content:reply});
 const item=document.createElement("div");item.className="history-item";item.textContent=message;document.getElementById("history").prepend(item);
 }catch(error){
