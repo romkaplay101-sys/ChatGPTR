@@ -194,7 +194,22 @@ h1{font-size:36px;letter-spacing:-1.3px;margin:0 0 10px}
 .msg-name{display:none}
 .typing{color:var(--muted);font-size:14px}
 .composer-wrap{padding:12px 20px 20px}
-.composer{max-width:780px;margin:auto;background:#151622;border:1px solid #37364d;border-radius:19px;padding:12px 13px;box-shadow:0 8px 35px #0005}
+.composer{
+  max-width:780px;
+  margin:auto;
+  background:#151622;
+  border:1px solid #37364d;
+  border-radius:19px;
+  padding:12px 13px;
+  box-shadow:0 8px 35px #0005;
+  transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.composer:focus-within{
+  transform:translateY(-3px);
+  border-color:#9a82f5;
+  box-shadow:0 10px 40px #8063ed33;
+}
 #prompt{width:100%;resize:none;background:transparent;border:0;outline:0;color:white;font:15px inherit;font-family:inherit;min-height:44px;max-height:150px;padding:7px}
 #prompt::placeholder{color:#85869a}
 .composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
