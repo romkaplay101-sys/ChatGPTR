@@ -59,7 +59,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 .logo{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:750;margin:5px 8px 28px}
 .logo-icon{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#a78bfa,#6654d9);display:grid;place-items:center;font-size:19px}
-.new-chat{background:linear-gradient(110deg,#8c72ef,#6955ce);border:0;border-radius:12px;padding:13px;text-align:left;font-weight:650;margin-bottom:25px}
+.new-chat{
+  background:linear-gradient(110deg,#8c72ef,#6955ce);
+  border:0;
+  border-radius:12px;
+  padding:13px;
+  text-align:left;
+  font-weight:650;
+  margin-bottom:25px;
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+
+.new-chat:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 25px #8063ed55;
+}
+
+.new-chat:active{
+  transform:scale(.97);
+}
 .section-label{font-size:11px;color:var(--muted);letter-spacing:1.5px;margin:12px 9px}
 .nav{
   display:flex;
