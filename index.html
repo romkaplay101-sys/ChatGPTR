@@ -88,7 +88,26 @@ button{font:inherit;color:inherit;cursor:pointer}
     transform:translateX(0);
   }
 }
-.topbar{height:65px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.topbar{
+  height:65px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 22px;
+  animation:topbarEnter .7s ease both;
+}
+
+@keyframes topbarEnter{
+  from{
+    opacity:0;
+    transform:translateY(-12px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
 .top-left{display:flex;align-items:center;gap:12px}
 .model{background:var(--panel2);border:1px solid var(--border);padding:9px 13px;border-radius:10px;font-size:13px}
 .top-actions{display:flex;gap:9px}
