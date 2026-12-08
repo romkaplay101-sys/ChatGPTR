@@ -19,13 +19,14 @@ header{padding:18px;border-bottom:1px solid #302b3a}
 .welcome{text-align:center;margin:auto;max-width:600px}
 .welcome h1{font-size:36px}
 .welcome p{color:#aaa}
-.message{max-width:80%;padding:14px 17px;border-radius:16px;line-height:1.5;white-space:pre-wrap}
+.message{max-width:80%;padding:14px 17px;border-radius:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .user{align-self:flex-end;background:#49346b}
 .ai{align-self:flex-start;background:#292433}
 form{padding:18px;display:flex;gap:10px;max-width:900px;width:100%;margin:auto}
 textarea{flex:1;resize:none;background:#24202e;color:white;border:1px solid #51445f;border-radius:15px;padding:15px;font-size:16px;min-height:54px}
 .send{background:#7651a8;padding:0 22px}
-@media(max-width:600px){aside{width:76px;padding:10px}aside .logo{font-size:15px}aside button{font-size:11px;padding:9px}#messages{padding:15px}.welcome h1{font-size:27px}}
+.send:disabled{opacity:.5}
+@media(max-width:600px){aside{width:76px;padding:10px}.logo{font-size:15px}aside button{font-size:11px;padding:9px}#messages{padding:15px}.welcome h1{font-size:27px}.message{max-width:92%}form{padding:10px}}
 </style>
 </head>
 <body>
@@ -44,33 +45,78 @@ textarea{flex:1;resize:none;background:#24202e;color:white;border:1px solid #514
 </div>
 <form id="form">
 <textarea id="input" placeholder="Напишите сообщение..." rows="1"></textarea>
-<button class="send">➤</button>
+<button class="send" id="send" type="submit">➤</button>
 </form>
 </main>
 <script>
-const messages=document.getElementById('messages');
-const input=document.getElementById('input');
-let history=[];
-function add(text,role){
-document.getElementById('welcome')?.remove();
-const el=document.createElement('div');
-el.className='message '+role;
-el.textContent=text;
-messages.appendChild(el);
-messages.scrollTop=messages.scrollHeight;
+const API_URL = 'https://chatgptr-api.onrender.com/api/chat';
+const messages = document.getElementById('messages');
+const input = document.getElementById('input');
+const send = document.getElementById('send');
+let history = [];
+let busy = false;
+
+function add(text, role) {
+  document.getElementById('welcome')?.remove();
+  const el = document.createElement('div');
+  el.className = 'message ' + role;
+  el.textContent = text;
+  messages.appendChild(el);
+  messages.scrollTop = messages.scrollHeight;
+  return el;
 }
-function newChat(){
-history=[];
-messages.innerHTML='<div class="welcome" id="welcome"><h1>Чем могу помочь?</h1><p>Добро пожаловать в ChatGPTR</p></div>';
+
+function newChat() {
+  if (busy) return;
+  history = [];
+  messages.innerHTML = '<div class="welcome" id="welcome"><h1>Чем могу помочь?</h1><p>Добро пожаловать в ChatGPTR</p></div>';
 }
-document.getElementById('form').addEventListener('submit',async e=>{
-e.preventDefault();
-const text=input.value.trim();
-if(!text)return;
-input.value='';
-add(text,'user');
-history.push({role:'user',content:text});
-add('ChatGPTR создан. Для ответов ИИ необходимо подключить сервер и модель.','ai');
+
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text || busy) return;
+
+  input.value = '';
+  add(text, 'user');
+
+  const previousHistory = history.slice(-20);
+  history.push({role:'user', content:text});
+
+  const waiting = add('Думаю…', 'ai');
+  busy = true;
+  send.disabled = true;
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        message: text,
+        history: previousHistory
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Ошибка сервера');
+    }
+
+    if (!data.reply) {
+      throw new Error('ИИ вернул пустой ответ');
+    }
+
+    waiting.textContent = data.reply;
+    history.push({role:'assistant', content:data.reply});
+  } catch (error) {
+    waiting.textContent = 'Ошибка: ' + error.message;
+  } finally {
+    busy = false;
+    send.disabled = false;
+    input.focus();
+    messages.scrollTop = messages.scrollHeight;
+  }
 });
 </script>
 </body>
