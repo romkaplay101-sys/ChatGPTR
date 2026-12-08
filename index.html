@@ -214,7 +214,19 @@ h1{font-size:36px;letter-spacing:-1.3px;margin:0 0 10px}
 #prompt::placeholder{color:#85869a}
 .composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tools{display:flex;gap:7px;align-items:center}
-.tool-btn{background:transparent;border:0;color:#a7a7ba;border-radius:9px;padding:8px 9px;font-size:13px}
+.tool-btn{
+  background:transparent;
+  border:0;
+  color:#a7a7ba;
+  border-radius:9px;
+  padding:8px 9px;
+  font-size:13px;
+  transition:transform .2s ease, background .2s ease, color .2s ease;
+}
+
+.tool-btn:hover{
+  transform:translateY(-2px);
+}
 .tool-btn:hover,.tool-btn.selected{background:#29263e;color:#c8baff}
 .send{
   width:39px;
