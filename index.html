@@ -97,7 +97,33 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav:hover,.nav.active{background:var(--panel2);color:white}
 .nav span:first-child{font-size:18px;width:21px;text-align:center}
 .history{overflow:auto;flex:1}
-.history-item{padding:10px;border-radius:9px;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.history-item{
+  padding:10px;
+  border-radius:9px;
+  color:var(--muted);
+  font-size:13px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  cursor:pointer;
+  transition:background .25s ease, color .25s ease, transform .25s ease;
+  animation:historyEnter .4s ease both;
+}
+
+.history-item:hover{
+  transform:translateX(4px);
+}
+
+@keyframes historyEnter{
+  from{
+    opacity:0;
+    transform:translateX(-10px);
+  }
+  to{
+    opacity:1;
+    transform:translateX(0);
+  }
+}
 .history-item:hover{background:var(--panel2);color:white}
 .profile{border-top:1px solid var(--border);padding:16px 5px 3px;display:flex;align-items:center;gap:10px;font-size:13px}
 .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#8b70ef,#43b5bd);display:grid;place-items:center;font-weight:bold}
