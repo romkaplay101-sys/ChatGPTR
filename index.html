@@ -165,7 +165,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 .history-item:hover{background:var(--panel2);color:white}
 .profile{border-top:1px solid var(--border);padding:16px 5px 3px;display:flex;align-items:center;gap:10px;font-size:13px}
-.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#8b70ef,#43b5bd);display:grid;place-items:center;font-weight:bold}
+.avatar{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#8b70ef,#43b5bd);
+  display:grid;
+  place-items:center;
+  font-weight:bold;
+  animation:avatarGlow 3s ease-in-out infinite;
+}
+
+@keyframes avatarGlow{
+  0%,100%{
+    box-shadow:0 0 5px #8b70ef44;
+  }
+  50%{
+    box-shadow:0 0 18px #8b70efaa;
+  }
+}
 .main{
   flex:1;
   min-width:0;
