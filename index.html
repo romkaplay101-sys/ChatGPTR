@@ -3,121 +3,197 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ChatGPTR — Личный ИИ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17171c">
+<title>ChatGPTR — Твой ИИ-помощник</title>
 <style>
+:root {
+  --bg:#17171c; --panel:#202027; --text:#f5f5f7;
+  --muted:#a1a1ad; --border:#34343e; --accent:#8b5cf6;
+  --input:#25252d;
+}
+body.light {
+  --bg:#f7f7fa; --panel:#fff; --text:#20202a;
+  --muted:#707080; --border:#e3e3eb; --accent:#7650db;
+  --input:#fff;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#17151f;color:#f5f2fa;font-family:Arial,sans-serif;display:flex;height:100dvh}
-aside{width:260px;background:#100e17;padding:20px;display:flex;flex-direction:column}
-.logo{font-size:25px;font-weight:bold;margin-bottom:30px}
-button{background:#292433;color:white;border:1px solid #443950;border-radius:12px;padding:12px;cursor:pointer}
-.new{width:100%;margin-bottom:20px}
-#chats{overflow:auto}
-main{flex:1;display:flex;flex-direction:column;min-width:0}
-header{padding:18px;border-bottom:1px solid #302b3a}
-#messages{flex:1;overflow:auto;padding:25px;display:flex;flex-direction:column;gap:18px}
-.welcome{text-align:center;margin:auto;max-width:600px}
-.welcome h1{font-size:36px}
-.welcome p{color:#aaa}
-.message{max-width:80%;padding:14px 17px;border-radius:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{align-self:flex-end;background:#49346b}
-.ai{align-self:flex-start;background:#292433}
-form{padding:18px;display:flex;gap:10px;max-width:900px;width:100%;margin:auto}
-textarea{flex:1;resize:none;background:#24202e;color:white;border:1px solid #51445f;border-radius:15px;padding:15px;font-size:16px;min-height:54px}
-.send{background:#7651a8;padding:0 22px}
-.send:disabled{opacity:.5}
-@media(max-width:600px){aside{width:76px;padding:10px}.logo{font-size:15px}aside button{font-size:11px;padding:9px}#messages{padding:15px}.welcome h1{font-size:27px}.message{max-width:92%}form{padding:10px}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;height:100dvh;overflow:hidden}
+button,textarea{font:inherit}
+.app{height:100dvh;display:flex}
+.sidebar{width:265px;background:var(--panel);border-right:1px solid var(--border);padding:16px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{font-size:23px;font-weight:750;margin:8px 0 25px;letter-spacing:-.7px}
+.brand span{color:var(--accent)}
+.newchat{border:1px solid var(--border);background:transparent;color:var(--text);padding:13px;border-radius:12px;text-align:left;cursor:pointer}
+.newchat:hover,.chatitem:hover{background:var(--input)}
+.side-title{font-size:12px;color:var(--muted);margin:27px 8px 10px}
+.history{overflow:auto;flex:1}
+.chatitem{padding:11px;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.side-bottom{border-top:1px solid var(--border);padding-top:12px}
+.setting{width:100%;padding:12px;background:transparent;color:var(--text);border:0;text-align:left;cursor:pointer;border-radius:9px}
+.setting:hover{background:var(--input)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.topbar{height:58px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:12px}
+.menu{display:none;background:none;border:0;color:var(--text);font-size:23px}
+.topname{font-weight:650}
+.status{margin-left:auto;color:var(--muted);font-size:12px}
+.messages{flex:1;overflow:auto;padding:25px 18px 30px}
+.content{max-width:780px;margin:auto}
+.welcome{text-align:center;margin:12vh auto 30px}
+.logo{width:58px;height:58px;border-radius:19px;background:linear-gradient(135deg,#9b72ff,#5d36bb);display:grid;place-items:center;margin:auto auto 20px;font-size:28px;font-weight:800;color:white}
+.welcome h1{font-size:29px;margin:0 0 10px}
+.welcome p{color:var(--muted);margin:0}
+.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:28px auto;max-width:620px}
+.suggestion{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:15px;border-radius:13px;text-align:left;cursor:pointer;font-size:14px}
+.suggestion:hover{border-color:var(--accent)}
+.message{display:flex;margin:20px 0;gap:12px;align-items:flex-start}
+.avatar{width:31px;height:31px;flex-shrink:0;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:white;font-size:13px;font-weight:700}
+.message.user .avatar{background:#444451}
+.bubble{line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 0;max-width:100%}
+.message.user .bubble{background:var(--panel);padding:12px 15px;border-radius:14px}
+.composer-wrap{padding:10px 18px 18px}
+.composer{max-width:780px;margin:auto;border:1px solid var(--border);background:var(--input);border-radius:18px;padding:10px;display:flex;align-items:flex-end;gap:9px}
+textarea{flex:1;resize:none;max-height:150px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);padding:10px 5px;line-height:1.4}
+textarea::placeholder{color:var(--muted)}
+.send{width:42px;height:42px;border:0;border-radius:13px;background:var(--accent);color:white;font-size:20px;cursor:pointer}
+.send:disabled{opacity:.45}
+.disclaimer{text-align:center;color:var(--muted);font-size:11px;margin:10px auto 0}
+.typing{color:var(--muted);font-size:14px;padding:10px 0}
+@media(max-width:650px){
+ .sidebar{position:fixed;z-index:5;left:-280px;top:0;bottom:0;transition:left .2s;width:265px;box-shadow:none}
+ .sidebar.open{left:0;box-shadow:0 0 0 100vmax #0008}
+ .menu{display:block}
+ .messages{padding:18px 14px}
+ .welcome{margin:12vh auto 25px}
+ .welcome h1{font-size:25px}
+ .suggestions{grid-template-columns:1fr}
+ .composer-wrap{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
-<aside>
-<div class="logo">✦ ChatGPTR</div>
-<button class="new" onclick="newChat()">＋ Новый чат</button>
-<div id="chats"></div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">ChatGPT<span>R</span></div>
+  <button class="newchat" onclick="newChat()">＋ Новый чат</button>
+  <div class="side-title">ИСТОРИЯ</div>
+  <div class="history" id="historyList"></div>
+  <div class="side-bottom">
+    <button class="setting" onclick="toggleTheme()">◐ Сменить тему</button>
+    <button class="setting" onclick="clearHistory()">⌫ Очистить историю</button>
+    <button class="setting" onclick="about()">ⓘ О ChatGPTR</button>
+  </div>
 </aside>
-<main>
-<header>ChatGPTR <span style="color:#aaa"> · Личный ИИ-помощник</span></header>
-<div id="messages">
-<div class="welcome" id="welcome">
-<h1>Чем могу помочь?</h1>
-<p>Добро пожаловать в ChatGPTR</p>
-</div>
-</div>
-<form id="form">
-<textarea id="input" placeholder="Напишите сообщение..." rows="1"></textarea>
-<button class="send" id="send" type="submit">➤</button>
-</form>
+<main class="main">
+  <header class="topbar">
+    <button class="menu" onclick="toggleMenu()">☰</button>
+    <div class="topname">ChatGPTR</div>
+    <div class="status">● ИИ-помощник</div>
+  </header>
+  <section class="messages" id="messages">
+    <div class="content" id="content">
+      <div class="welcome" id="welcome">
+        <div class="logo">R</div>
+        <h1>Чем могу помочь?</h1>
+        <p>Я ChatGPTR — твой персональный ИИ-помощник.</p>
+        <div class="suggestions">
+          <button class="suggestion" onclick="suggest('Расскажи, что ты умеешь')">✨ Что ты умеешь?</button>
+          <button class="suggestion" onclick="suggest('Помоги разобраться с технологией')">💡 Помоги разобраться</button>
+          <button class="suggestion" onclick="suggest('Напиши интересную историю')">📖 Напиши историю</button>
+          <button class="suggestion" onclick="suggest('Помоги придумать новый проект')">🚀 Придумай проект</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="composer-wrap">
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Напиши сообщение..." onkeydown="handleKey(event)" oninput="resizeInput()"></textarea>
+      <button class="send" id="send" onclick="sendMessage()">↑</button>
+    </div>
+    <div class="disclaimer">ChatGPTR может иногда ошибаться. Проверяй важную информацию.</div>
+  </div>
 </main>
+</div>
 <script>
-const API_URL = 'https://chatgptr-api.onrender.com/api/chat';
-const messages = document.getElementById('messages');
-const input = document.getElementById('input');
-const send = document.getElementById('send');
-let history = [];
-let busy = false;
+const API_URL="https://chatgptr-api.onrender.com/api/chat";
+let chats=JSON.parse(localStorage.getItem("chatgptr_chats")||"[]");
+let currentId=null, history=[];
+const content=document.getElementById("content");
+const messages=document.getElementById("messages");
+const input=document.getElementById("input");
+const sendBtn=document.getElementById("send");
 
-function add(text, role) {
-  document.getElementById('welcome')?.remove();
-  const el = document.createElement('div');
-  el.className = 'message ' + role;
-  el.textContent = text;
-  messages.appendChild(el);
-  messages.scrollTop = messages.scrollHeight;
-  return el;
+function save(){localStorage.setItem("chatgptr_chats",JSON.stringify(chats));}
+function newChat(){
+ currentId=null;history=[];renderMessages();input.value="";
+ document.getElementById("sidebar").classList.remove("open");
 }
-
-function newChat() {
-  if (busy) return;
-  history = [];
-  messages.innerHTML = '<div class="welcome" id="welcome"><h1>Чем могу помочь?</h1><p>Добро пожаловать в ChatGPTR</p></div>';
+function renderMessages(){
+ content.innerHTML="";
+ if(!history.length){
+ content.innerHTML=`<div class="welcome" id="welcome"><div class="logo">R</div><h1>Чем могу помочь?</h1><p>Я ChatGPTR — твой персональный ИИ-помощник.</p><div class="suggestions"><button class="suggestion" onclick="suggest('Расскажи, что ты умеешь')">✨ Что ты умеешь?</button><button class="suggestion" onclick="suggest('Помоги разобраться с технологией')">💡 Помоги разобраться</button><button class="suggestion" onclick="suggest('Напиши интересную историю')">📖 Напиши историю</button><button class="suggestion" onclick="suggest('Помоги придумать новый проект')">🚀 Придумай проект</button></div></div>`;
+ return;
+ }
+ history.forEach(m=>addBubble(m.role,m.content));
+ scrollDown();
 }
-
-document.getElementById('form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const text = input.value.trim();
-  if (!text || busy) return;
-
-  input.value = '';
-  add(text, 'user');
-
-  const previousHistory = history.slice(-20);
-  history.push({role:'user', content:text});
-
-  const waiting = add('Думаю…', 'ai');
-  busy = true;
-  send.disabled = true;
-
-  try {
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        message: text,
-        history: previousHistory
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Ошибка сервера');
-    }
-
-    if (!data.reply) {
-      throw new Error('ИИ вернул пустой ответ');
-    }
-
-    waiting.textContent = data.reply;
-    history.push({role:'assistant', content:data.reply});
-  } catch (error) {
-    waiting.textContent = 'Ошибка: ' + error.message;
-  } finally {
-    busy = false;
-    send.disabled = false;
-    input.focus();
-    messages.scrollTop = messages.scrollHeight;
-  }
-});
+function addBubble(role,text){
+ const el=document.createElement("div");el.className="message "+(role==="user"?"user":"assistant");
+ const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="user"?"Я":"R";
+ const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
+ el.append(avatar,bubble);content.appendChild(el);return bubble;
+}
+function scrollDown(){messages.scrollTop=messages.scrollHeight;}
+function suggest(text){input.value=text;sendMessage();}
+function handleKey(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function resizeInput(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,150)+"px";}
+async function sendMessage(){
+ const text=input.value.trim();if(!text||sendBtn.disabled)return;
+ if(!currentId)currentId=Date.now().toString();
+ if(!history.length)content.innerHTML="";
+ history.push({role:"user",content:text});
+ addBubble("user",text);input.value="";resizeInput();scrollDown();
+ sendBtn.disabled=true;
+ const wait=document.createElement("div");wait.className="typing";wait.textContent="ChatGPTR печатает…";content.appendChild(wait);scrollDown();
+ try{
+ const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:history.slice(0,-1).slice(-20)})});
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||data.message||"Ошибка сервера");
+ const answer=data.reply||data.response||data.message;
+ if(!answer)throw new Error("Сервер не вернул ответ");
+ wait.remove();history.push({role:"assistant",content:answer});addBubble("assistant",answer);
+ const existing=chats.find(c=>c.id===currentId);
+ if(existing){existing.history=history;}
+ else{chats.unshift({id:currentId,title:text.slice(0,45),history:history});}
+ save();renderHistory();scrollDown();
+ }catch(err){
+ wait.remove();addBubble("assistant","Не удалось получить ответ: "+err.message+". Попробуй ещё раз.");
+ }finally{sendBtn.disabled=false;input.focus();}
+}
+function renderHistory(){
+ const list=document.getElementById("historyList");list.innerHTML="";
+ chats.forEach(chat=>{
+ const item=document.createElement("div");item.className="chatitem";item.textContent=chat.title||"Новый чат";
+ item.onclick=()=>openChat(chat.id);list.appendChild(item);
+ });
+}
+function openChat(id){
+ const chat=chats.find(c=>c.id===id);if(!chat)return;
+ currentId=id;history=chat.history.slice();renderMessages();
+ document.getElementById("sidebar").classList.remove("open");
+}
+function clearHistory(){
+ if(!confirm("Удалить всю сохранённую историю чатов?"))return;
+ chats=[];save();newChat();renderHistory();
+}
+function toggleTheme(){
+ document.body.classList.toggle("light");
+ localStorage.setItem("chatgptr_theme",document.body.classList.contains("light")?"light":"dark");
+}
+function toggleMenu(){document.getElementById("sidebar").classList.toggle("open");}
+function about(){alert("ChatGPTR — твой персональный ИИ-помощник. Работает через сервер и модель Groq.");}
+if(localStorage.getItem("chatgptr_theme")==="light")document.body.classList.add("light");
+renderHistory();renderMessages();
 </script>
 </body>
 </html>
