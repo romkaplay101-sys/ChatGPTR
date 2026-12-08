@@ -447,7 +447,12 @@ try{
 const response=await fetch(API_URL,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
-body:JSON.stringify({message:message,history:history})
+body:JSON.stringify({
+  message:window.currentMode==="codex"
+    ? "Ты CodexR — экспертный помощник по программированию. Помогай писать, анализировать, объяснять и исправлять код. Давай рабочие решения. Запрос пользователя: "+message
+    : message,
+  history:history
+})
 });
 if(!response.ok)throw new Error("Ошибка сервера: "+response.status);
 const data=await response.json();
