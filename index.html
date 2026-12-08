@@ -439,6 +439,7 @@ const message=input.value.trim();
 if(!message)return;
 busy=true;document.getElementById("send").disabled=true;
 document.getElementById("welcome").style.display="none";
+document.getElementById("codexWelcome").style.display="none";
 const chat=document.getElementById("chat");chat.style.display="flex";
 input.value="";input.style.height="auto";
 addMessage("user",message);
