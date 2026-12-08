@@ -330,6 +330,17 @@ body.append(name,content);item.append(avatar,body);chat.append(item);
 document.getElementById("content").scrollTop=document.getElementById("content").scrollHeight;
 return content;
 }
+  async function streamText(element,text){
+  element.textContent="";
+  const words=text.match(/\S+\s*/g)||[];
+
+  for(let i=0;i<words.length;i++){
+    element.textContent+=words[i];
+    document.getElementById("content").scrollTop=
+      document.getElementById("content").scrollHeight;
+    await new Promise(resolve=>setTimeout(resolve,22));
+  }
+}
 async function sendMessage(){
 if(busy)return;
 const input=document.getElementById("prompt");
