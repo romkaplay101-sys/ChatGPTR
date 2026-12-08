@@ -317,6 +317,35 @@ button:active {
 </div>
 </div>
 <div class="chat" id="chat"></div>
+  <div class="codex-welcome" id="codexWelcome" style="display:none">
+  <div class="hero">
+    <div class="orb"></div>
+    <h1>Добро пожаловать в CodexR</h1>
+    <div class="subtitle">Твой помощник по программированию. Что будем создавать?</div>
+  </div>
+  <div class="cards">
+    <button class="prompt-card" onclick="quickPrompt('Напиши код для моей задачи')">
+      <div class="prompt-icon">⌘</div>
+      <b>Написать код</b>
+      <small>Создадим программу с нуля</small>
+    </button>
+    <button class="prompt-card" onclick="quickPrompt('Найди и исправь ошибку в моём коде')">
+      <div class="prompt-icon">⚙</div>
+      <b>Исправить ошибку</b>
+      <small>Найдём и исправим проблему</small>
+    </button>
+    <button class="prompt-card" onclick="quickPrompt('Объясни мне этот код')">
+      <div class="prompt-icon">✧</div>
+      <b>Объяснить код</b>
+      <small>Разберёмся, как всё работает</small>
+    </button>
+    <button class="prompt-card" onclick="quickPrompt('Улучши мой код')">
+      <div class="prompt-icon">✦</div>
+      <b>Улучшить код</b>
+      <small>Сделаем код лучше</small>
+    </button>
+  </div>
+</div>
 </section>
 <div class="composer-wrap">
 <div class="composer">
