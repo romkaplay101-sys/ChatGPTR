@@ -17,7 +17,24 @@
 :root{--bg:#090a12;--panel:#11121d;--panel2:#191a29;--text:#f4f4fa;--muted:#9294a8;--accent:#9b83ff;--border:#292a3b}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;height:100dvh;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
-.app{display:flex;height:100dvh}
+.app{
+  display:flex;
+  height:100dvh;
+  animation:appEnter .9s cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes appEnter{
+  from{
+    opacity:0;
+    transform:translateY(12px) scale(.985);
+    filter:blur(5px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1);
+    filter:blur(0);
+  }
+}
 .sidebar{width:260px;background:#0d0e17;border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;flex-shrink:0;transition:.25s}
 .logo{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:750;margin:5px 8px 28px}
 .logo-icon{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#a78bfa,#6654d9);display:grid;place-items:center;font-size:19px}
