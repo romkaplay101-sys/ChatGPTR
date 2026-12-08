@@ -69,7 +69,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 .history-item:hover{background:var(--panel2);color:white}
 .profile{border-top:1px solid var(--border);padding:16px 5px 3px;display:flex;align-items:center;gap:10px;font-size:13px}
 .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#8b70ef,#43b5bd);display:grid;place-items:center;font-weight:bold}
-.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.main{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  animation:mainEnter .8s cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes mainEnter{
+  from{
+    opacity:0;
+    transform:translateX(18px);
+  }
+  to{
+    opacity:1;
+    transform:translateX(0);
+  }
+}
 .topbar{height:65px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 22px}
 .top-left{display:flex;align-items:center;gap:12px}
 .model{background:var(--panel2);border:1px solid var(--border);padding:9px 13px;border-radius:10px;font-size:13px}
