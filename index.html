@@ -242,6 +242,33 @@ button:active {
     transform: translateY(0);
   }
 }
+  .mode-menu{
+  position:absolute;
+  top:48px;
+  left:0;
+  z-index:20;
+  width:220px;
+  padding:7px;
+  background:#171824;
+  border:1px solid #292a3b;
+  border-radius:14px;
+  box-shadow:0 16px 45px #0009;
+  display:none;
+}
+.mode-menu.open{display:block}
+.mode-option{
+  width:100%;
+  display:block;
+  padding:13px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:white;
+  text-align:left;
+}
+.mode-option:hover,
+.mode-option.active{background:#29263e}
+.top-left{position:relative}
 </style>
 </head>
 <body>
