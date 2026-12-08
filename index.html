@@ -341,7 +341,31 @@ const API_URL="https://chatgptr-api.onrender.com/api/chat";
 let history=[];
 let busy=false;
 let selectedFile=null;
+  
+function toggleModeMenu(){
+  document.getElementById("modeMenu").classList.toggle("open");
+}
 
+function switchMode(mode){
+  const menu=document.getElementById("modeMenu");
+  const button=document.getElementById("modeButton");
+
+  menu.classList.remove("open");
+  button.textContent=mode==="codex"?"⌘ CodexR ▾":"✦ ChatGPTR ▾";
+
+  document.querySelectorAll(".mode-option")[0].classList.toggle("active",mode==="chat");
+  document.querySelectorAll(".mode-option")[1].classList.toggle("active",mode==="codex");
+
+  document.getElementById("welcome").style.display=mode==="chat"?"block":"none";
+  document.getElementById("chat").style.display="none";
+  document.getElementById("chat").innerHTML="";
+
+  document.getElementById("prompt").placeholder=
+    mode==="codex"?"Опиши задачу по программированию...":"Напиши сообщение ChatGPTR...";
+
+  window.currentMode=mode;
+  history=[];
+}
 function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
 function toggleTheme(){document.body.classList.toggle("light")}
 function resizeInput(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,150)+"px"}
