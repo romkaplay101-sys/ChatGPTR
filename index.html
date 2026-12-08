@@ -548,7 +548,7 @@ const data=await response.json();
 const reply=data.reply||data.response||data.content||data.message;
 if(!reply)throw new Error("Сервер не вернул текст ответа");
 await streamText(answer,reply);
-renderCodeBlocks(answer,reply);
+requestAnimationFrame(()=>renderCodeBlocks(answer,reply));
 history.push({role:"user",content:message},{role:"assistant",content:reply});
 const item=document.createElement("div");item.className="history-item";item.textContent=message;document.getElementById("history").prepend(item);
 }catch(error){
