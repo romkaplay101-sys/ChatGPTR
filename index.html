@@ -766,7 +766,7 @@ function toggleModeMenu(){
   document.getElementById("modeMenu").classList.toggle("open");
 }
 
-function switchMode(mode){
+window.switchMode = function(mode){
   const menu=document.getElementById("modeMenu");
   const button=document.getElementById("modeButton");
 
