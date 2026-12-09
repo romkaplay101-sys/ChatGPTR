@@ -778,7 +778,17 @@ html body .composer:focus-within{transform:none}
 html body #prompt{font-size:16px;box-sizing:border-box;line-height:22px;height:44px;min-height:44px;max-height:150px;transition:height .22s cubic-bezier(.22,1,.36,1)}
 }
 </style>
-</head>
+<style id="markdownStyle">
+.markdown-answer{white-space:normal!important;overflow-wrap:anywhere;line-height:1.65}
+.markdown-answer p{margin:0 0 .65em;white-space:pre-wrap}
+.markdown-answer h1,.markdown-answer h2,.markdown-answer h3,.markdown-answer h4,.markdown-answer h5,.markdown-answer h6{line-height:1.3;margin:1em 0 .45em;font-weight:650}
+.markdown-answer h1{font-size:1.55em}.markdown-answer h2{font-size:1.35em}.markdown-answer h3{font-size:1.18em}
+.markdown-answer ul,.markdown-answer ol{padding-left:1.6em;margin:.55em 0 .85em}.markdown-answer li{margin:.25em 0}
+.markdown-answer blockquote{margin:.65em 0;padding:.15em .85em;border-left:3px solid #9998;opacity:.85}
+.markdown-answer hr{border:0;border-top:1px solid #9995;margin:1em 0}
+.markdown-answer code{background:#8882;border-radius:5px;padding:.1em .3em;font-size:.9em}
+.md-table{overflow-x:auto;max-width:100%;margin:.8em 0}.md-table table{border-collapse:collapse;width:100%;font-size:.92em}.md-table td,.md-table th{padding:9px 12px;border-bottom:1px solid #9995;text-align:left}.md-table th{font-weight:650;background:#8881}
+</style></head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
@@ -1007,6 +1017,47 @@ async function streamText(element,text){
  }
  element.append(document.createTextNode(text.slice(last)));
 }
+
+function markdownInline(el,t){
+ const re=/(\x60[^\x60\n]+\x60|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|\*[^*\n]+\*|_[^_\n]+_|\[[^\]\n]+\]\(https?:\/\/[^\s<>]+?\)|https?:\/\/[^\s<>"\x60]+)/g;
+ let last=0;
+ for(const m of t.matchAll(re)){
+ el.append(document.createTextNode(t.slice(last,m.index)));
+ const v=m[0];let tag="",n=1;
+ if(v.startsWith("**")||v.startsWith("__")){tag="strong";n=2}
+ else if(v.startsWith("~~")){tag="s";n=2}
+ else if(v.startsWith("*")||v.startsWith("_"))tag="em";
+ else if(v.charCodeAt(0)===96)tag="code";
+ if(tag){const a=document.createElement(tag);a.textContent=v.slice(n,-n);el.append(a)}else appendLinkedText(el,v);
+ last=m.index+v.length;
+ }
+ el.append(document.createTextNode(t.slice(last)));
+}
+function renderMarkdown(el,t){
+ el.classList.add("markdown-answer");
+ const lines=t.replace(/\r/g,"").split("\n");
+ const cells=x=>x.trim().replace(/^\||\|$/g,"").split("|").map(v=>v.trim());
+ for(let i=0;i<lines.length;i++){
+ const l=lines[i];if(!l.trim())continue;
+ let m;
+ if(l.includes("|")&&i+1<lines.length&&/^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i+1])){
+ const wrap=document.createElement("div"),table=document.createElement("table");wrap.className="md-table";wrap.append(table);el.append(wrap);
+ const head=table.createTHead(),body=table.createTBody();
+ const row=(parent,line,tag)=>{const tr=parent.insertRow();for(const v of cells(line)){const td=document.createElement(tag);markdownInline(td,v);tr.append(td)}};
+ row(head,l,"th");i++;while(i+1<lines.length&&lines[i+1].includes("|")&&lines[i+1].trim())row(body,lines[++i],"td");continue;
+ }
+ if((m=l.match(/^(#{1,6})\s+(.+)$/))){const h=document.createElement("h"+m[1].length);markdownInline(h,m[2]);el.append(h);continue}
+ if(/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(l)){el.append(document.createElement("hr"));continue}
+ if((m=l.match(/^\s*([-+*]|\d+[.)])\s+(.+)$/))){
+ const ordered=/^\d/.test(m[1]),list=document.createElement(ordered?"ol":"ul");if(ordered)list.start=parseInt(m[1],10);
+ do{const li=document.createElement("li");markdownInline(li,m[2]);list.append(li);m=(lines[i+1]||"").match(/^\s*([-+*]|\d+[.)])\s+(.+)$/);if(!m||/^\d/.test(m[1])!==ordered)break;i++}while(true);
+ el.append(list);continue;
+ }
+ if((m=l.match(/^>\s?(.*)$/))){const q=document.createElement("blockquote");markdownInline(q,m[1]);el.append(q);continue}
+ const p=document.createElement("p");markdownInline(p,l);el.append(p);
+ }
+}
+
 function renderCodeBlocks(element,text){
   element.textContent="";
   const pattern=/```([^\r\n`]*)\r?\n([\s\S]*?)```/g;
@@ -1017,7 +1068,7 @@ function renderCodeBlocks(element,text){
     if(match.index>lastIndex){
       const paragraph=document.createElement("div");
       paragraph.style.whiteSpace="pre-wrap";
-      appendLinkedText(paragraph,text.slice(lastIndex,match.index));
+      renderMarkdown(paragraph,text.slice(lastIndex,match.index));
       element.append(paragraph);
     }
 
@@ -1058,7 +1109,7 @@ function renderCodeBlocks(element,text){
   if(lastIndex<text.length){
     const paragraph=document.createElement("div");
     paragraph.style.whiteSpace="pre-wrap";
-    appendLinkedText(paragraph,text.slice(lastIndex));
+    renderMarkdown(paragraph,text.slice(lastIndex));
     element.append(paragraph);
   }
 }
