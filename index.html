@@ -758,6 +758,19 @@ button:active {
 <script>
 const API_URL="https://chatgptr-api.onrender.com/api/chat";
 let history=[];
+function memoryKey(){return "chatgptr_memory_"+(window.currentMode||"chat")}
+function saveMemory(){try{localStorage.setItem(memoryKey(),JSON.stringify(history.slice(-20)))}catch(e){console.warn("Memory save failed",e)}}
+function restoreMemory(){
+  try{const saved=JSON.parse(localStorage.getItem(memoryKey())||"[]");history=Array.isArray(saved)?saved.filter(x=>x&&["user","assistant"].includes(x.role)&&typeof x.content==="string").slice(-20):[]}catch{history=[]}
+  document.getElementById("chat").innerHTML="";
+  document.getElementById("history").innerHTML="";
+  if(history.length){
+    document.getElementById("welcome").style.display="none";
+    document.getElementById("codexWelcome").style.display="none";
+    document.getElementById("chat").style.display="flex";
+    for(const entry of history){const el=addMessage(entry.role,entry.content);if(entry.role==="assistant")renderCodeBlocks(el,entry.content);else{const item=document.createElement("div");item.className="history-item";item.textContent=entry.content;document.getElementById("history").prepend(item)}}
+  }
+}
 let busy=false;
 let selectedFile=null;
   
@@ -769,6 +782,7 @@ function toggleModeMenu(){
 }
 
 window.switchMode = function(mode){
+  if(busy)return;
   const menu=document.getElementById("modeMenu");
   const button=document.getElementById("modeButton");
 
@@ -787,12 +801,12 @@ window.switchMode = function(mode){
     mode==="codex"?"Опиши задачу по программированию...":"Напиши сообщение ChatGPTR...";
 
   window.currentMode=mode;
-  history=[];
+  restoreMemory();
 }
 function handleKey(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}}
 function quickPrompt(text){document.getElementById("prompt").value=text;sendMessage()}
 function attachFile(input){selectedFile=input.files[0];document.getElementById("attachment").textContent=selectedFile?"Прикреплён файл: "+selectedFile.name:""}
-function newChat(){history=[];document.getElementById("chat").innerHTML="";document.getElementById("chat").style.display="none";document.getElementById("welcome").style.display=window.currentMode==="codex"?"none":"block";document.getElementById("codexWelcome").style.display=window.currentMode==="codex"?"block":"none";document.getElementById("prompt").value="";document.getElementById("history").innerHTML="";document.getElementById("sidebar").classList.remove("open")}
+function newChat(){if(busy)return;history=[];saveMemory();document.getElementById("chat").innerHTML="";document.getElementById("chat").style.display="none";document.getElementById("welcome").style.display=window.currentMode==="codex"?"none":"block";document.getElementById("codexWelcome").style.display=window.currentMode==="codex"?"block":"none";document.getElementById("prompt").value="";document.getElementById("history").innerHTML="";document.getElementById("sidebar").classList.remove("open")}
 function addMessage(role,text){
 const chat=document.getElementById("chat");
 const item=document.createElement("div");
@@ -908,6 +922,7 @@ if(!reply)throw new Error("Сервер не вернул текст ответ�
 await streamText(answer,reply);
 requestAnimationFrame(()=>renderCodeBlocks(answer,reply));
 history.push({role:"user",content:message},{role:"assistant",content:reply});
+history=history.slice(-20);saveMemory();
 const item=document.createElement("div");item.className="history-item";item.textContent=message;document.getElementById("history").prepend(item);
 }catch(error){
 answer.textContent="Не удалось получить ответ от ИИ. "+error.message+" Проверь подключение сервера.";
@@ -921,6 +936,7 @@ if(!Speech){alert("Голосовой ввод не поддерживается
 const recognition=new Speech();recognition.lang="ru-RU";recognition.start();
 recognition.onresult=e=>{document.getElementById("prompt").value=e.results[0][0].transcript};
 }
+restoreMemory();
 </script>
 </body>
 </html>
