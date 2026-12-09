@@ -763,7 +763,7 @@ html[data-app-theme=light] body{--bg:#f5f5f7;--panel:#fff;--panel2:#e8e8ed;--tex
 <div class="composer-bottom">
 <div class="tools">
 <button class="tool-btn" onclick="document.getElementById('file').click()">＋</button>
-<input type="file" id="file" hidden onchange="attachFile(this)">
+<input type="file" id="file" accept="image/*,.txt,.md,.csv,.json,.js,.html,.css,.py,.xml,.log" hidden onchange="attachFile(this)">
 <button class="tool-btn" id="webSearch" aria-pressed="false" onclick="this.classList.toggle('selected');this.setAttribute('aria-pressed',String(this.classList.contains('selected')))">◎ Поиск</button>
 <button class="tool-btn" id="reason" onclick="this.classList.toggle('selected')">◈ Reasoning</button>
 <button class="tool-btn" onclick="startVoice()">🎙</button>
@@ -846,7 +846,18 @@ window.switchMode = function(mode){
 }
 function handleKey(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}}
 function quickPrompt(text){document.getElementById("prompt").value=text;sendMessage()}
-function attachFile(input){selectedFile=input.files[0];document.getElementById("attachment").textContent=selectedFile?"Прикреплён файл: "+selectedFile.name:""}
+function attachFile(input){selectedFile=input.files[0]||null;const box=document.getElementById("attachment");box.textContent="";if(selectedFile){box.append(document.createTextNode("📎 "+selectedFile.name+" "));const remove=document.createElement("button");remove.textContent="✕";remove.className="tool-btn";remove.onclick=()=>{input.value="";attachFile(input)};box.append(remove)}}
+async function prepareAttachment(file){
+ if(!file)return null;
+ if(file.size>15*1024*1024)throw Error("Файл больше 15 МБ");
+ if(file.type.startsWith("image/")){
+ const url=URL.createObjectURL(file);
+ try{const img=new Image();img.src=url;await img.decode();const scale=Math.min(1,1600/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);return {kind:"image",name:file.name,data:canvas.toDataURL("image/jpeg",.85)}}finally{URL.revokeObjectURL(url)}
+ }
+ if(!/\.(txt|md|csv|json|js|html|css|py|xml|log)$/i.test(file.name))throw Error("Поддерживаются изображения и текстовые файлы");
+ if(file.size>150000)throw Error("Текстовый файл слишком большой");
+ const data=await file.text();if(data.length>50000)throw Error("Максимум 50 000 символов");return {kind:"text",name:file.name,data};
+}
 function newChat(){if(busy)return;activeChat=null;history=[];persistChats();renderConversation();document.getElementById('prompt').value='';document.getElementById('sidebar').classList.remove('open')}
 function addMessage(role,text){
 const chat=document.getElementById("chat");
@@ -1002,18 +1013,21 @@ async function readSearchResponse(response,panel){
 async function sendMessage(){
 if(busy)return;
 const input=document.getElementById("prompt");
-const message=input.value.trim();
+const file=selectedFile;
+const message=input.value.trim()||(file?"Проанализируй прикреплённый файл.":"");
 if(!message)return;
 busy=true;document.getElementById("send").disabled=true;
 document.getElementById("welcome").style.display="none";
 document.getElementById("codexWelcome").style.display="none";
 const chat=document.getElementById("chat");chat.style.display="flex";
 input.value="";input.style.height="auto";
-addMessage("user",message);
+const displayMessage=message+(file?"\n📎 "+file.name:"");
+addMessage("user",displayMessage);
 const answer=addMessage("assistant","Думаю...");
 const searching=document.getElementById("webSearch").classList.contains("selected");let panel=null;
 try{
-let reply=memoryCommand(message);
+const attachment=await prepareAttachment(file);
+let reply=attachment?null:memoryCommand(message);
 if(reply===null){
 try{autoRemember(message)}catch(e){console.warn('Memory save failed',e)}
 if(searching){panel=document.createElement("div");panel.className="searchProgress";const spin=document.createElement("span");spin.className="searchSpin";spin.textContent="";const label=document.createElement("span");label.className="searchShimmer";label.textContent="Поиск в интернете…";panel.append(spin,label);answer.before(panel);answer.textContent="";}
@@ -1025,7 +1039,7 @@ body:JSON.stringify({
     ? message
     : message,
   history:history.slice(-20),
-  search:searching,searchProgress:searching,
+  search:searching,searchProgress:searching,attachment,
   memory:[...(memoryEnabled()?readLongMemory():[]),...(getPrefs().name?["Предпочитаемое обращение: "+getPrefs().name]:[]),...(getPrefs().style?["Предпочитаемый стиль ответов: "+getPrefs().style]:[])],
 mode:window.currentMode||"chat"
 })
@@ -1039,7 +1053,8 @@ if(!reply)throw new Error("Сервер не вернул текст ответ�
 }
 await streamText(answer,reply);
 requestAnimationFrame(()=>renderCodeBlocks(answer,reply));
-history.push({role:"user",content:message},{role:"assistant",content:reply});
+history.push({role:"user",content:displayMessage},{role:"assistant",content:reply});
+if(file&&selectedFile===file){const picker=document.getElementById("file");picker.value="";attachFile(picker)}
 saveMemory();
 
 }catch(error){
