@@ -662,6 +662,7 @@ button:active {
  .searchProgress{font-size:13px;margin:0 0 12px;color:var(--muted,#999);display:grid;gap:8px}.searchProgress a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;animation:searchAppear .35s ease both}.searchProgress .searchSpin{display:inline-block;animation:searchRotate 1s linear infinite;margin-right:8px}.searchProgress img{width:18px;height:18px;border-radius:4px}.searchProgress summary{cursor:pointer}.searchProgress details{display:grid;gap:8px}.searchProgress a{margin-top:7px}@keyframes searchRotate{to{transform:rotate(360deg)}}@keyframes searchAppear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .searchProgress{font-size:16px;gap:8px;margin:0 0 12px;color:var(--muted,#aaa)}.searchProgress .searchSpin{width:15px;height:15px;box-sizing:border-box;border-radius:50%;background:#8883;border:1px solid #8885;animation:searchPulse 1.4s ease-in-out infinite;vertical-align:middle;margin:0 10px 0 0}.searchProgress summary{list-style:none;display:flex;align-items:center;gap:8px}.searchProgress summary::-webkit-details-marker{display:none}.searchProgress summary::before{content:"";width:15px;height:15px;border-radius:50%;background:#8883;border:1px solid #8885;flex-shrink:0}.searchProgress details[open] summary::before{animation:searchPulse 1.4s ease-in-out infinite}.searchProgress a{font-size:13px}@keyframes searchPulse{0%,100%{opacity:.45;transform:scale(.88)}50%{opacity:1;transform:scale(1)}}
 .searchProgress .searchShimmer{display:inline-block;background:linear-gradient(105deg,#888 20%,#888 35%,#ddd 49%,#888 63%,#888 80%);background-size:250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:searchShimmer 1.8s linear infinite}html[data-app-theme=light] .searchProgress .searchShimmer{background-image:linear-gradient(105deg,#777 35%,#333 49%,#777 63%)}@keyframes searchShimmer{from{background-position:100% 0}to{background-position:-100% 0}}html[data-quiet-motion] .searchShimmer{animation:none!important;color:inherit;-webkit-text-fill-color:currentColor}@media(prefers-reduced-motion:reduce){.searchProgress .searchShimmer{animation:none;color:inherit;-webkit-text-fill-color:currentColor}}
+.answerLink{color:#a5b4fc;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:break-word}html[data-app-theme=light] .answerLink{color:#4338ca}
 </style>
 <style>
 #memoryDialog{width:min(92vw,520px);max-height:85dvh;overflow:auto;background:var(--panel,#202024);color:var(--text,#eee);border:1px solid #8885;border-radius:20px;padding:20px;box-shadow:0 20px 70px #0005;animation:memoryIn .22s ease-out}
@@ -875,7 +876,21 @@ async function streamText(element,text){
     await new Promise(resolve=>setTimeout(resolve,12));
   }
 }
-  function renderCodeBlocks(element,text){
+  function appendLinkedText(element,text){
+ const pattern=/\[([^\]\n]+)\]\((https?:\/\/[^\s<>]+?)\)|https?:\/\/[^\s<>"\x60]+/gi;
+ let last=0;
+ for(const m of text.matchAll(pattern)){
+ element.append(document.createTextNode(text.slice(last,m.index)));
+ let raw=m[2]||m[0],tail="";
+ if(!m[2]){while(/[.,!?;:)\]}]$/.test(raw)){if(raw.endsWith(")")&&(raw.match(/\(/g)||[]).length>=(raw.match(/\)/g)||[]).length)break;tail=raw.slice(-1)+tail;raw=raw.slice(0,-1)}}
+ try{const u=new URL(raw);if(!["http:","https:"].includes(u.protocol)||u.username||u.password)throw Error("Invalid link");
+ const a=document.createElement("a");a.className="answerLink";a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";let label=raw;try{label=decodeURI(raw)}catch{}a.textContent=m[1]||label;element.append(a,document.createTextNode(tail));
+ }catch{element.append(document.createTextNode(m[0]))}
+ last=m.index+m[0].length;
+ }
+ element.append(document.createTextNode(text.slice(last)));
+}
+function renderCodeBlocks(element,text){
   element.textContent="";
   const pattern=/```([^\r\n`]*)\r?\n([\s\S]*?)```/g;
   let lastIndex=0;
@@ -885,7 +900,7 @@ async function streamText(element,text){
     if(match.index>lastIndex){
       const paragraph=document.createElement("div");
       paragraph.style.whiteSpace="pre-wrap";
-      paragraph.textContent=text.slice(lastIndex,match.index);
+      appendLinkedText(paragraph,text.slice(lastIndex,match.index));
       element.append(paragraph);
     }
 
@@ -926,7 +941,7 @@ async function streamText(element,text){
   if(lastIndex<text.length){
     const paragraph=document.createElement("div");
     paragraph.style.whiteSpace="pre-wrap";
-    paragraph.textContent=text.slice(lastIndex);
+    appendLinkedText(paragraph,text.slice(lastIndex));
     element.append(paragraph);
   }
 }
