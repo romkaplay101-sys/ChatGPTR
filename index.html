@@ -714,6 +714,26 @@ html body .send{box-shadow:inset 0 1px 1px #ffffff65,0 4px 14px #8063ed40}
 html body .code-block{background:var(--glass-pop);border-color:var(--glass-edge)}
 @media(prefers-reduced-transparency:reduce){html{--glass:#24242e;--glass-pop:#24242e}html[data-app-theme=light]{--glass:#f4f4f8;--glass-pop:#f4f4f8}}
 </style>
+<style id="glassControls">
+html{--control-glass:rgba(255,255,255,.075);--control-hover:rgba(255,255,255,.15);--control-text:#f4f3fa}
+html[data-app-theme=light]{--control-glass:rgba(255,255,255,.48);--control-hover:rgba(255,255,255,.8);--control-text:#252333}
+html body .sidebar{background:var(--glass-pop)!important;border:1px solid var(--glass-edge);border-radius:0 28px 28px 0}
+html body .sidebar .nav,html body .sidebar .history-item,html body .sidebar .profile,html body .tool-btn,html body .mode-option,html body #attachMenu button,html body #settingsDialog button,html body #settingsDialog select,html body #settingsDialog input:not([type=checkbox]),html body #memoryDialog button{background:var(--control-glass)!important;color:var(--control-text)!important;border:1px solid var(--glass-edge);border-radius:16px;box-shadow:inset 0 1px 0 var(--glass-shine);transition:background .22s ease,box-shadow .22s ease,transform .22s ease}
+html body .sidebar .nav:hover,html body .sidebar .history-item:hover,html body .tool-btn:hover,html body .tool-btn.selected,html body .mode-option:hover,html body .mode-option.active,html body #attachMenu button:hover,html body #settingsDialog button:hover,html body #memoryDialog button:hover{background:var(--control-hover)!important}
+html body .sidebar .history-item{margin-bottom:5px}
+html body .sidebar .profile{padding:12px}
+html body #settingsDialog,html body #memoryDialog{border-radius:30px;padding:20px;background:var(--glass)!important;color:var(--control-text);box-shadow:inset 0 1px 1px var(--glass-shine),0 20px 70px var(--glass-shadow)}
+html body #settingsDialog::backdrop,html body #memoryDialog::backdrop{background:rgba(10,10,20,.24);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body #settingsDialog .settingRow{padding:15px;margin:9px 0;min-height:48px}
+html body #settingsDialog label,html body #memoryDialog .memrow{background:var(--control-glass);border:1px solid var(--glass-edge);border-radius:18px;padding:12px}
+html body #settingsDialog input[type=checkbox],html body #memoryDialog input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:27px;border-radius:20px;background:#8887;border:1px solid var(--glass-edge);position:relative;vertical-align:middle;flex-shrink:0;transition:background .25s}
+html body #settingsDialog input[type=checkbox]::before,html body #memoryDialog input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:white;box-shadow:0 2px 5px #0003;transition:transform .25s}
+html body #settingsDialog input[type=checkbox]:checked,html body #memoryDialog input[type=checkbox]:checked{background:#8063df}
+html body #settingsDialog input[type=checkbox]:checked::before,html body #memoryDialog input[type=checkbox]:checked::before{transform:translateX(19px)}
+html body #attachToggle{transition:transform .32s cubic-bezier(.22,1,.36,1),background .22s}
+html[data-quiet-motion] body *{transition:none!important}
+@media(prefers-reduced-motion:reduce){html body *{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="app">
