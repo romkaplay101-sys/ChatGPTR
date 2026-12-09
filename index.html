@@ -1057,9 +1057,36 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 const SUPABASE_URL="https://sfuydsoafeniwzanvsfw.supabase.co";
 const SUPABASE_KEY="sb_publishable_bwfnhC7fDGvfad7k_yKEEA_7J7d6p6e";
 let authClient=null;
-function authTimeout(p,ms=20000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error("Timeout"),{code:"network_timeout"})),ms)})]).finally(()=>clearTimeout(timer))}
-async function authFetch(input,options={}){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);const abort=()=>controller.abort();if(options.signal?.aborted)abort();else options.signal?.addEventListener("abort",abort,{once:true});try{return await fetch(input,{...options,signal:controller.signal})}finally{clearTimeout(timer);options.signal?.removeEventListener("abort",abort)}}
-async function loadAuthClient(){if(!window.supabase){for(const url of ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js","https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"]){try{await authTimeout(new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=url;script.onload=resolve;script.onerror=reject;document.head.append(script)}),8000);if(window.supabase)break}catch{}}}if(!window.supabase)throw Error("SDK unavailable");return window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:authFetch},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
+function authTimeout(p,ms=65000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error("Timeout"),{code:"network_timeout"})),ms)})]).finally(()=>clearTimeout(timer))}
+async function authFetch(input,options={}){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),60000);const abort=()=>controller.abort();if(options.signal?.aborted)abort();else options.signal?.addEventListener("abort",abort,{once:true});try{return await fetch(input,{...options,signal:controller.signal})}finally{clearTimeout(timer);options.signal?.removeEventListener("abort",abort)}}
+async function loadAuthClient(){
+ const key="cg_auth_session_v2",oldKey="sb-sfuydsoafeniwzanvsfw-auth-token";
+ let session=null,refreshing=null,listener=null;
+ function store(value){session=value;try{if(value)localStorage.setItem(key,JSON.stringify(value));else localStorage.removeItem(key)}catch{}}
+ function notify(event){if(listener)listener(event,session)}
+ async function request(action,body={},token){
+  const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
+  let response;try{response=await authFetch("https://chatgptr-api.onrender.com/api/auth/"+action,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store"})}catch{throw Object.assign(Error("Network unavailable"),{code:"network_timeout"})}
+  let data;try{data=await response.json()}catch{throw Object.assign(Error("Invalid server response"),{code:"auth_unavailable"})}
+  if(!response.ok)throw Object.assign(Error("Auth failed"),{code:data.error_code||data.code||data.error||"auth_unavailable",status:response.status});
+  return data;
+ }
+ function accept(data){if(!data.access_token||!data.refresh_token||!data.user?.id)throw Error("Invalid session");store({access_token:data.access_token,refresh_token:data.refresh_token,user:data.user,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)});}
+ async function refresh(){if(refreshing)return refreshing;refreshing=(async()=>{try{accept(await request("refresh",{refresh_token:session.refresh_token}));return session}catch(e){if(e.status===400||e.status===401){store(null);notify("SIGNED_OUT")}throw e}finally{refreshing=null}})();return refreshing}
+ const auth={
+ onAuthStateChange(fn){listener=fn;return {data:{subscription:{unsubscribe(){listener=null}}}}},
+ async getSession(){if(session&&session.expires_at<=Date.now()/1000+60)await refresh();return {data:{session}}},
+ async signInWithPassword(body){accept(await request("login",body));notify("SIGNED_IN");return {data:{session}}},
+ async signUp({email,password}){const data=await request("signup",{email,password});if(data.access_token){accept(data);notify("SIGNED_IN");return {data:{session}}}return {data:{session:null}}},
+ async resetPasswordForEmail(email){await request("recover",{email});return {data:{}}},
+ async updateUser({password}){await auth.getSession();if(!session)throw Error("No session");const user=await request("password",{password},session.access_token);store({...session,user});return {data:{user}}},
+ async signOut(){if(session){try{await request("logout",{},session.access_token)}catch(e){if(e.status!==401&&e.status!==403)return {error:e}}}store(null);try{localStorage.removeItem(oldKey)}catch{}notify("SIGNED_OUT");return {}}
+ };
+ const params=new URLSearchParams(location.hash.slice(1));const access=params.get("access_token"),refreshToken=params.get("refresh_token");
+ if(access&&refreshToken){window.history.replaceState(null,"",location.pathname+location.search);const user=await request("user",{},access);accept({access_token:access,refresh_token:refreshToken,user,expires_in:Number(params.get("expires_in"))||3600});if(params.get("type")==="recovery"){recovering=true;authView("change")}}
+ else {try{const saved=JSON.parse(localStorage.getItem(key)||localStorage.getItem(oldKey)||"null");if(saved?.access_token&&saved?.refresh_token&&saved?.user?.id){session=saved;store(saved);localStorage.removeItem(oldKey)}}catch{}}
+ return {auth};
+}
 
 let accountId=null,authMode="login",authReady=false,authPending=false,recovering=false;
 const accountStorage={
@@ -1105,7 +1132,7 @@ async function submitAuth(){
  else if(authMode==="reset"){authView("login");authNotice("Если аккаунт существует, проверь письмо для восстановления пароля.");}
  else if(authMode==="change"){recovering=false;authView("login");const {data}=await authClient.auth.getSession();applyAccount(data.session);}
  else if(result.data?.session)applyAccount(result.data.session);
- }catch(e){const code=e?.code;authNotice(({network_timeout:"Сервер не ответил. Проверь интернет или VPN и попробуй снова.",invalid_credentials:"Неверная почта или пароль.",email_not_confirmed:"Сначала подтверди электронную почту.",over_email_send_rate_limit:"Слишком много писем. Попробуй позже.",weak_password:"Выбери более надёжный пароль.",signup_disabled:"Регистрация пока отключена."})[code]||"Не удалось выполнить запрос. Проверь данные и подключение.");}
+ }catch(e){const code=e?.code;authNotice(({auth_unavailable:"Сервис авторизации временно недоступен. Попробуй снова.",network_timeout:"Сервер не ответил. Проверь интернет и попробуй снова.",invalid_credentials:"Неверная почта или пароль.",email_not_confirmed:"Сначала подтверди электронную почту.",over_email_send_rate_limit:"Слишком много писем. Попробуй позже.",weak_password:"Выбери более надёжный пароль.",signup_disabled:"Регистрация пока отключена."})[code]||"Не удалось выполнить запрос. Проверь данные и подключение.");}
  finally{authPending=false;document.getElementById("authSubmit").disabled=false;document.getElementById("authPassword").value="";}
 }
 async function signOutAccount(){if(busy){alert("Дождись завершения ответа.");return}if(!authClient)return;const {error}=await authClient.auth.signOut({scope:"local"});if(error){alert("Не удалось выйти. Попробуй снова.");return}recovering=false;authView("login");applyAccount(null);}
