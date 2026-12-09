@@ -1071,8 +1071,10 @@ function authTimeout(p,ms=65000){let timer;return Promise.race([p,new Promise((_
 async function authFetch(input,options={}){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),60000);const abort=()=>controller.abort();if(options.signal?.aborted)abort();else options.signal?.addEventListener("abort",abort,{once:true});try{return await fetch(input,{...options,signal:controller.signal})}finally{clearTimeout(timer);options.signal?.removeEventListener("abort",abort)}}
 async function loadAuthClient(){
  const key="cg_auth_session_v2",oldKey="sb-sfuydsoafeniwzanvsfw-auth-token";
- let session=null,refreshing=null,listener=null;
- function store(value){session=value;try{if(value)localStorage.setItem(key,JSON.stringify(value));else localStorage.removeItem(key)}catch{}}
+ let session=null,refreshing=null,listener=null,sessionVersion=0;
+ function readSaved(){try{return JSON.parse(localStorage.getItem(key)||"null")}catch{return null}}
+ function sameAccount(a,b){return !!a?.user?.id&&a.user.id===b?.user?.id}
+ function store(value){sessionVersion++;session=value;try{if(value)localStorage.setItem(key,JSON.stringify(value));else localStorage.removeItem(key)}catch{}}
  function notify(event){if(listener)listener(event,session)}
  async function request(action,body={},token){
   const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
@@ -1082,10 +1084,34 @@ async function loadAuthClient(){
   return data;
  }
  function accept(data){if(!data.access_token||!data.refresh_token||!data.user?.id)throw Error("Invalid session");store({access_token:data.access_token,refresh_token:data.refresh_token,user:data.user,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)});}
- async function refresh(){if(refreshing)return refreshing;refreshing=(async()=>{try{accept(await request("refresh",{refresh_token:session.refresh_token}));return session}catch(e){if(e.status===400||e.status===401){store(null);notify("SIGNED_OUT")}throw e}finally{refreshing=null}})();return refreshing}
+ async function refresh(){
+ if(refreshing)return refreshing;
+ const initial=session,version=sessionVersion;
+ if(!initial)return null;
+ const run=async()=>{
+ if(version!==sessionVersion)return session;
+ const saved=readSaved();
+ if(saved&&!sameAccount(initial,saved))throw Error("Аккаунт изменился");
+ if(sameAccount(initial,saved)&&saved.refresh_token!==initial.refresh_token){session=saved;if(saved.expires_at>Date.now()/1000+60)return session}
+ const token=session.refresh_token;
+ try{
+ const data=await request("refresh",{refresh_token:token});
+ if(version!==sessionVersion)return session;
+ const latest=readSaved();if(latest&&!sameAccount(initial,latest))throw Error("Аккаунт изменился");
+ if(data.user?.id!==initial.user.id)throw Error("Invalid account");
+ accept(data);return session;
+ }catch(e){
+ if(version!==sessionVersion)return session;
+ if(e.status===400||e.status===401){const latest=readSaved();if(sameAccount(initial,latest)&&latest.refresh_token!==token){session=latest;return session}store(null);notify("SIGNED_OUT");return null}
+ throw e;
+ }
+ };
+ refreshing=(navigator.locks?.request?navigator.locks.request("cg-auth-refresh",run):run()).finally(()=>{refreshing=null});return refreshing;
+ }
  const auth={
  onAuthStateChange(fn){listener=fn;return {data:{subscription:{unsubscribe(){listener=null}}}}},
- async getSession(){if(session&&session.expires_at<=Date.now()/1000+60)await refresh();return {data:{session}}},
+ async getSession(){if(session&&session.expires_at<=Date.now()/1000+60)await refresh();return {data:{session}}}, 
+ async restoreSession(){await auth.getSession();if(!session)return {data:{session:null}};const initial=session,version=sessionVersion;try{const user=await request("user",{},initial.access_token);if(version!==sessionVersion)return {data:{session}};if(user.id!==initial.user.id)throw Object.assign(Error("Invalid account"),{status:401});store({...initial,user});return {data:{session}}}catch(e){if(version!==sessionVersion)return {data:{session}};if(e.status===401||e.status===403){store(null);notify("SIGNED_OUT");return {data:{session:null}}}throw e}},
  async signInWithPassword(body){accept(await request("login",body));notify("SIGNED_IN");return {data:{session}}},
  async signUp({email,password}){const data=await request("signup",{email,password});if(data.access_token){accept(data);notify("SIGNED_IN");return {data:{session}}}return {data:{session:null}}},
  async resetPasswordForEmail(email){await request("recover",{email});return {data:{}}},
@@ -1096,7 +1122,7 @@ async function loadAuthClient(){
  if(access&&refreshToken){window.history.replaceState(null,"",location.pathname+location.search);const user=await request("user",{},access);accept({access_token:access,refresh_token:refreshToken,user,expires_in:Number(params.get("expires_in"))||3600});if(params.get("type")==="recovery"){recovering=true;authView("change")}}
  else {try{const saved=JSON.parse(localStorage.getItem(key)||localStorage.getItem(oldKey)||"null");if(saved?.access_token&&saved?.refresh_token&&saved?.user?.id){session=saved;store(saved);localStorage.removeItem(oldKey)}}catch{}}
  // A different login in another tab invalidates this tab's in-memory workspace.
- window.addEventListener("storage",e=>{if(e.key!==key&&e.key!==null)return;let next=null;try{next=JSON.parse(localStorage.getItem(key)||"null")}catch{}if((next?.user?.id||null)!==(session?.user?.id||null)){session=null;notify("SIGNED_OUT");location.reload();}});
+ window.addEventListener("storage",e=>{if(e.key!==key&&e.key!==null)return;let next=null;try{next=JSON.parse(localStorage.getItem(key)||"null")}catch{}if((next?.user?.id||null)!==(session?.user?.id||null)){sessionVersion++;session=null;notify("SIGNED_OUT");location.reload();}else if(sameAccount(next,session)&&next.access_token&&next.refresh_token){session=next;}});
  return {auth};
 }
 
@@ -1249,11 +1275,11 @@ async function submitAuth(){
 }
 async function signOutAccount(){if(busy){alert("Дождись завершения ответа.");return}if(!authClient)return;if(syncRunning){alert("Дождись завершения синхронизации.");return}await runSync();const {error}=await authClient.auth.signOut({scope:"local"});if(error){alert("Не удалось выйти. Попробуй снова.");return}recovering=false;authView("login");applyAccount(null);}
 async function initAuth(){
- showAuth();authView("login");authNotice("Подключение к авторизации…");
+ showAuth();authView("login");authNotice("Восстанавливаю сохранённый вход…");
  try{
  authClient=await loadAuthClient();
  authClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){recovering=true;authView("change");}if(event==="SIGNED_OUT"){recovering=false;authView("login");}try{applyAccount(session)}catch(e){showAuth();authNotice("Не удалось открыть профиль. Обнови страницу.")}});
- const {data,error}=await authTimeout(authClient.auth.getSession());if(error)throw error;
+ const {data,error}=await authTimeout(authClient.auth.restoreSession(),130000);if(error)throw error;
  authReady=true;document.getElementById("authSubmit").disabled=false;applyAccount(data.session);authNotice("");
  }catch{authNotice("Не удалось подключиться к Supabase. Проверь интернет или VPN и обнови страницу.");document.getElementById("authRetry").hidden=false;}
 }
