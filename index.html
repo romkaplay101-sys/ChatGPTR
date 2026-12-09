@@ -1052,7 +1052,7 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 </div>
 </main>
 </div>
-<dialog id="voiceDialog" aria-labelledby="voiceTitle"><header><span id="voiceTitle">ChatGPTR</span><button id="voiceCC" aria-label="Субтитры" aria-pressed="false">CC</button></header><div id="voiceCenter"><div id="voiceOrb" aria-hidden="true"><span id="voiceSymbol">✦</span></div><div id="voiceStatus" role="status">Подключение…</div><div id="voiceCaption" hidden></div></div><footer><button id="voiceMic" aria-label="Выключить микрофон" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/><path class="mutedLine" d="M3 3l18 18"/></svg></button><button id="voiceEnd" aria-label="Завершить разговор"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></footer><p id="voicePrivacy">Распознанный текст отправляется серверу ИИ.</p></dialog><dialog id="projectsDialog" class="workspaceDialog" aria-labelledby="projectsTitle"><header><h2 id="projectsTitle">Проекты</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();createProject()"><label for="projectName">Название нового проекта</label><input id="projectName" maxlength="80" placeholder="Например, мой сайт" required><button type="submit" class="workspacePrimary">＋ Создать проект</button></form><div id="projectList"></div><p class="workspaceNote">Чаты каждого проекта хранятся отдельно в этом браузере. Общая память ИИ остаётся доступной.</p></dialog><dialog id="profileDialog" class="workspaceDialog" aria-labelledby="profileTitle"><header><h2 id="profileTitle">Мой профиль</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();saveProfile()"><label for="profileInput">Твоё имя</label><input id="profileInput" maxlength="80" placeholder="Как к тебе обращаться"><label for="profileStyle">Стиль ответов</label><select id="profileStyle"><option value="">Обычный</option><option value="Кратко">Краткий</option><option value="Подробно">Подробный</option></select><button type="submit" class="workspacePrimary">Сохранить</button></form><p id="accountEmail" class="workspaceNote"></p><button type="button" onclick="signOutAccount()" style="width:100%;margin-top:8px">Выйти из аккаунта</button><p class="workspaceNote">Имя и стиль передаются ИИ при запросе. Чаты и настройки пока хранятся только в этом браузере.</p></dialog><dialog id="settingsDialog" aria-labelledby="settingsTitle"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button id="settingsBack" onclick="showSettings('home')" aria-label="Назад">‹</button><h2 id="settingsTitle">Настройки</h2><button onclick="document.getElementById('settingsDialog').close()" aria-label="Закрыть">✕</button></div><div id="settingsBody"></div></dialog><dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Общая память ChatGPTR и CodexR на этом устройстве.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
+<dialog id="voiceDialog" aria-labelledby="voiceTitle"><header><span id="voiceTitle">ChatGPTR</span><button id="voiceCC" aria-label="Субтитры" aria-pressed="false">CC</button></header><div id="voiceCenter"><div id="voiceOrb" aria-hidden="true"><span id="voiceSymbol">✦</span></div><div id="voiceStatus" role="status">Подключение…</div><div id="voiceCaption" hidden></div></div><footer><button id="voiceMic" aria-label="Выключить микрофон" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/><path class="mutedLine" d="M3 3l18 18"/></svg></button><button id="voiceEnd" aria-label="Завершить разговор"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></footer><p id="voicePrivacy">Распознанный текст отправляется серверу ИИ.</p></dialog><dialog id="projectsDialog" class="workspaceDialog" aria-labelledby="projectsTitle"><header><h2 id="projectsTitle">Проекты</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();createProject()"><label for="projectName">Название нового проекта</label><input id="projectName" maxlength="80" placeholder="Например, мой сайт" required><button type="submit" class="workspacePrimary">＋ Создать проект</button></form><div id="projectList"></div><p class="workspaceNote">Чаты каждого проекта хранятся отдельно и синхронизируются с аккаунтом. Общая память ИИ остаётся доступной.</p></dialog><dialog id="profileDialog" class="workspaceDialog" aria-labelledby="profileTitle"><header><h2 id="profileTitle">Мой профиль</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();saveProfile()"><label for="profileInput">Твоё имя</label><input id="profileInput" maxlength="80" placeholder="Как к тебе обращаться"><label for="profileStyle">Стиль ответов</label><select id="profileStyle"><option value="">Обычный</option><option value="Кратко">Краткий</option><option value="Подробно">Подробный</option></select><button type="submit" class="workspacePrimary">Сохранить</button></form><p id="accountEmail" class="workspaceNote"></p><p id="syncStatus" role="status" class="workspaceNote">Облачная синхронизация</p><button type="button" onclick="runSync()" style="width:100%;margin-top:8px">Синхронизировать сейчас</button><button type="button" id="syncResolve" hidden onclick="resolveCloud()" style="width:100%;margin-top:8px">Разрешить конфликт данных</button><button type="button" onclick="signOutAccount()" style="width:100%;margin-top:8px">Выйти из аккаунта</button><p class="workspaceNote">Имя и стиль передаются ИИ при запросе. Чаты, проекты, память и настройки синхронизируются с аккаунтом. Без интернета изменения сохраняются в браузере.</p></dialog><dialog id="settingsDialog" aria-labelledby="settingsTitle"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button id="settingsBack" onclick="showSettings('home')" aria-label="Назад">‹</button><h2 id="settingsTitle">Настройки</h2><button onclick="document.getElementById('settingsDialog').close()" aria-label="Закрыть">✕</button></div><div id="settingsBody"></div></dialog><dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Общая память ChatGPTR и CodexR на этом устройстве.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
 
 const SUPABASE_URL="https://sfuydsoafeniwzanvsfw.supabase.co";
 const SUPABASE_KEY="sb_publishable_bwfnhC7fDGvfad7k_yKEEA_7J7d6p6e";
@@ -1089,11 +1089,81 @@ async function loadAuthClient(){
 }
 
 let accountId=null,authMode="login",authReady=false,authPending=false,recovering=false;
+
+let syncTimer=null,syncRunning=false,syncAgain=false,syncEpoch=0,syncLoading=false;
+const syncPrefix=id=>"cg_account_"+id+"_";
+const syncKey=k=>/^chatgptr_(?:prefs|projects_v1|long_memory_v1|memory_enabled|memory_(?:chat|codex)(?:_project_[a-z0-9]+)?(?:_chats_v1)?)$/.test(k);
+function syncMeta(id){try{return JSON.parse(localStorage.getItem("cg_sync_meta_"+id)||"{}")}catch{return {}}}
+function saveSyncMeta(id,m){localStorage.setItem("cg_sync_meta_"+id,JSON.stringify(m))}
+function localSnapshot(id){const out={},prefix=syncPrefix(id);for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(prefix)&&syncKey(k.slice(prefix.length)))out[k.slice(prefix.length)]=localStorage.getItem(k)}return out}
+function syncStatus(t){const el=document.getElementById("syncStatus");if(el)el.textContent=t;const side=document.getElementById("syncSidebar");if(side)side.textContent=t}
+function markDirty(k){if(!accountId||syncLoading||!syncKey(k))return;const m=syncMeta(accountId);m.dirty={...(m.dirty||{}),[k]:Date.now()+":"+Math.random()};saveSyncMeta(accountId,m);queueSync(900)}
 const accountStorage={
- getItem(k){return accountId?localStorage.getItem("cg_account_"+accountId+"_"+k):null},
- setItem(k,v){if(accountId)localStorage.setItem("cg_account_"+accountId+"_"+k,v)},
- removeItem(k){if(accountId)localStorage.removeItem("cg_account_"+accountId+"_"+k)}
+ getItem(k){return accountId?localStorage.getItem(syncPrefix(accountId)+k):null},
+ setItem(k,v){if(accountId){const key=syncPrefix(accountId)+k;if(localStorage.getItem(key)===String(v))return;localStorage.setItem(key,v);markDirty(k)}},
+ removeItem(k){if(accountId){localStorage.removeItem(syncPrefix(accountId)+k);markDirty(k)}}
 };
+function queueSync(delay=900){clearTimeout(syncTimer);if(!accountId||recovering)return;syncTimer=setTimeout(()=>runSync(),delay)}
+async function syncRequest(action,session,extra={}){const r=await authFetch("https://chatgptr-api.onrender.com/api/sync",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({action,...extra}),cache:"no-store"});if(!r.ok)throw Object.assign(Error("Sync failed"),{status:r.status});return r.json()}
+function applyCloud(id,data){
+ const prefix=syncPrefix(id),local=localSnapshot(id);syncLoading=true;
+ try{for(const k of Object.keys(local))if(!(k in data))localStorage.removeItem(prefix+k);
+ for(const [k,v] of Object.entries(data))if(syncKey(k)&&typeof v==="string")localStorage.setItem(prefix+k,v);
+ if(activeProject&&!readProjects().some(p=>p.id===activeProject))activeProject=null;
+ restoreMemory();applyPrefs();updateWorkspace();
+ if(document.getElementById("projectsDialog")?.open)renderProjects();
+ if(document.getElementById("memoryDialog")?.open)renderMemorySettings();
+ }finally{syncLoading=false}
+}
+function mergeCloud(remote,local,dirty,first){
+ const out={...remote};for(const k of new Set([...Object.keys(local),...Object.keys(dirty)])){
+ if(!(k in dirty)&&!(first&&!(k in remote)))continue;
+ if(!(k in local)){delete out[k];continue}
+ // Conflicting edits to a whole storage key stay local until the user chooses.
+ out[k]=local[k];
+ }return out
+}
+async function runSync(){
+ if(!accountId||recovering||!authClient)return;if(syncRunning){syncAgain=true;return}
+ if(busy){queueSync(2000);return}
+ syncRunning=true;const id=accountId,epoch=syncEpoch;
+ const valid=()=>accountId===id&&syncEpoch===epoch;
+ try{
+ syncStatus("Синхронизация…");const {data:{session}}=await authClient.auth.getSession();if(!valid()||session?.user?.id!==id)return;
+ const remote=await syncRequest("read",session);if(!valid())return;if(busy){syncAgain=true;return}
+ const meta=syncMeta(id),local=localSnapshot(id),dirty={...(meta.dirty||{})},base=meta.base||{},first=!meta.initialized;
+ const cloud=remote.data||{};
+ const conflicts=Object.keys(dirty).filter(k=>cloud[k]!==base[k]&&cloud[k]!==local[k]&&(!first||k in cloud));
+ if(conflicts.length){syncStatus("Конфликт данных — открой профиль");document.getElementById("syncResolve").hidden=false;return}
+ const merged=mergeCloud(cloud,local,dirty,first);
+ let revision=remote.revision;
+ if(JSON.stringify(merged)!==JSON.stringify(cloud)||!revision){
+ const result=await syncRequest("write",session,{data:merged,revision});revision=result.revision;
+ }
+ if(!valid())return;
+ const latest=syncMeta(id),newDirty={...(latest.dirty||{})},now=localSnapshot(id);
+ for(const [k,v] of Object.entries(dirty))if(newDirty[k]===v)delete newDirty[k];
+ const display=mergeCloud(merged,now,newDirty,false);
+ saveSyncMeta(id,{initialized:true,base:merged,revision,dirty:newDirty});
+ if(busy){syncAgain=true;return}
+ if(JSON.stringify(display)!==JSON.stringify(now))applyCloud(id,display);
+ document.getElementById("syncResolve").hidden=true;syncStatus("Синхронизировано");
+ if(Object.keys(newDirty).length)syncAgain=true;
+ }catch(e){if(valid()){syncStatus(e.status===409?"Изменения на другом устройстве — повторяем":"Нет синхронизации — данные сохранены локально");if(e.status===409)syncAgain=true;}}
+ finally{syncRunning=false;if(syncAgain){syncAgain=false;queueSync(1500)}}
+}
+async function resolveCloud(){
+ if(!accountId||busy||syncRunning)return;
+ const id=accountId;const choose=confirm("Обнаружены разные изменения. OK — оставить локальные изменения, Отмена — оставить облачные данные. Остальные данные сохранятся.");
+ try{const {data:{session}}=await authClient.auth.getSession();if(session?.user?.id!==id||accountId!==id)return;const remote=await syncRequest("read",session);if(accountId!==id||busy)return;
+ const meta=syncMeta(id),local=localSnapshot(id),dirty={...(meta.dirty||{})},base=meta.base||{},cloud=remote.data||{};
+ for(const k of Object.keys(dirty))if(cloud[k]!==base[k]&&cloud[k]!==local[k]&&(meta.initialized||k in cloud)){if(!choose)delete dirty[k]}
+ const merged=mergeCloud(cloud,local,dirty,!meta.initialized);saveSyncMeta(id,{initialized:true,base:cloud,revision:remote.revision,dirty});applyCloud(id,merged);document.getElementById("syncResolve").hidden=true;queueSync(0);
+ }catch{syncStatus("Не удалось разрешить конфликт")}
+}
+window.addEventListener("online",()=>queueSync(0));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)queueSync(0)});
+setInterval(()=>{if(!document.hidden&&accountId)queueSync(0)},30000);
 function authNotice(t){document.getElementById("authNotice").textContent=t;}
 function setAuthPasswordVisible(visible){const field=document.getElementById("authPassword"),button=document.getElementById("authPasswordToggle");field.type=visible?"text":"password";button.setAttribute("aria-pressed",String(visible));button.setAttribute("aria-label",visible?"Скрыть пароль":"Показать пароль");}
 function toggleAuthPassword(){setAuthPasswordVisible(document.getElementById("authPassword").type==="password")}
@@ -1111,7 +1181,7 @@ function authView(mode){setAuthPasswordVisible(false);
 function showAuth(){document.getElementById("authGate").hidden=false;document.querySelector(".app").inert=true;}
 function applyAccount(session){
  const next=session?.user?.id||null;
- if(accountId!==next){if(typeof voiceSession!=="undefined")voiceSession?.close();for(const d of document.querySelectorAll("dialog[open]"))d.close();accountId=next;activeProject=null;window.currentMode="chat";document.getElementById("prompt").value="";clearAttachment();window.switchMode("chat");restoreMemory();applyPrefs();}
+ if(accountId!==next){clearTimeout(syncTimer);syncEpoch++;syncLoading=true;document.getElementById("syncResolve").hidden=true;if(typeof voiceSession!=="undefined")voiceSession?.close();for(const d of document.querySelectorAll("dialog[open]"))d.close();accountId=next;activeProject=null;window.currentMode="chat";document.getElementById("prompt").value="";clearAttachment();window.switchMode("chat");restoreMemory();applyPrefs();syncLoading=false;queueSync(0);}
  document.getElementById("accountEmail").textContent=session?.user?.email||"";
  if(next&&!recovering){document.getElementById("authGate").hidden=true;document.querySelector(".app").inert=false;document.getElementById("authPassword").value="";}else showAuth();
 }
@@ -1135,7 +1205,7 @@ async function submitAuth(){
  }catch(e){const code=e?.code;authNotice(({auth_unavailable:"Сервис авторизации временно недоступен. Попробуй снова.",network_timeout:"Сервер не ответил. Проверь интернет и попробуй снова.",invalid_credentials:"Неверная почта или пароль.",email_not_confirmed:"Сначала подтверди электронную почту.",over_email_send_rate_limit:"Слишком много писем. Попробуй позже.",weak_password:"Выбери более надёжный пароль.",signup_disabled:"Регистрация пока отключена."})[code]||"Не удалось выполнить запрос. Проверь данные и подключение.");}
  finally{authPending=false;document.getElementById("authSubmit").disabled=false;document.getElementById("authPassword").value="";}
 }
-async function signOutAccount(){if(busy){alert("Дождись завершения ответа.");return}if(!authClient)return;const {error}=await authClient.auth.signOut({scope:"local"});if(error){alert("Не удалось выйти. Попробуй снова.");return}recovering=false;authView("login");applyAccount(null);}
+async function signOutAccount(){if(busy){alert("Дождись завершения ответа.");return}if(!authClient)return;if(syncRunning){alert("Дождись завершения синхронизации.");return}await runSync();const {error}=await authClient.auth.signOut({scope:"local"});if(error){alert("Не удалось выйти. Попробуй снова.");return}recovering=false;authView("login");applyAccount(null);}
 async function initAuth(){
  showAuth();authView("login");authNotice("Подключение к авторизации…");
  try{
