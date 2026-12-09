@@ -753,6 +753,21 @@ html body #sidebar.open{z-index:110}
 #sidebar.open + #sidebarDismiss{z-index:109}
 }
 </style>
+<style id="nativeMotion">
+@media(max-width:700px){
+html body .app{height:var(--visible-height,100dvh)}
+html body .composer{transition:border-radius .38s cubic-bezier(.22,1,.36,1),padding .38s cubic-bezier(.22,1,.36,1),box-shadow .3s ease}
+html body .composer:focus-within{border-radius:24px}
+html body #prompt{transition:height .25s cubic-bezier(.22,1,.36,1)}
+}
+html body #attachMenu{transition:transform .42s cubic-bezier(.2,.85,.25,1.08),opacity .26s ease,visibility .42s}
+html body #attachMenu[hidden]{transform:translateY(25px) scale(.05);transition:transform .32s cubic-bezier(.4,0,.7,.2),opacity .25s,visibility .32s}
+html body #attachment{animation:none}
+html body .attachPreview{animation:previewSpring .38s cubic-bezier(.2,.85,.25,1.08) both}
+@keyframes previewSpring{from{opacity:0;transform:translateY(14px) scale(.85)}to{opacity:1;transform:none}}
+html[data-quiet-motion] body .attachPreview{animation:none}
+@media(prefers-reduced-motion:reduce){html body .attachPreview{animation:none}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1153,6 +1168,21 @@ recognition.onresult=e=>{document.getElementById("prompt").value=e.results[0][0]
 }
 restoreMemory();
 applyPrefs();
+
+(function(){
+ const viewport=window.visualViewport;
+ if(!viewport)return;
+ const content=document.getElementById("content");
+ let last=viewport.height;
+ function sync(){
+ if(!matchMedia("(max-width:700px)").matches||viewport.scale!==1){document.documentElement.style.removeProperty("--visible-height");return}
+ const nearBottom=content.scrollHeight-content.scrollTop-content.clientHeight<100;
+ document.documentElement.style.setProperty("--visible-height",Math.round(viewport.height)+"px");
+ if(nearBottom&&Math.abs(last-viewport.height)>1)requestAnimationFrame(()=>{content.scrollTop=content.scrollHeight});
+ last=viewport.height;
+ }
+ viewport.addEventListener("resize",sync);window.addEventListener("orientationchange",sync);sync();
+})();
 </script>
 </body>
 </html>
