@@ -874,6 +874,10 @@ html body .message{font-size:inherit;line-height:1.55}
 .answer-actions svg{width:18px;height:18px}
 .answer-actions button.chosen{color:#a995ed;background:#a995ed22}
 @media(prefers-reduced-motion:reduce){.reply-fade{animation:none}}
+</style><style id="askSelectionStyle">
+#askSelection{position:fixed;z-index:500;display:flex;align-items:center;gap:7px;max-width:calc(100vw - 24px);padding:10px 14px;border:1px solid var(--glass-edge);border-radius:16px;background:#302c40;color:#fff;box-shadow:0 6px 24px #0005;font:inherit;font-size:13px;white-space:nowrap;touch-action:manipulation}
+#askSelection[hidden]{display:none}
+html[data-app-theme=light] #askSelection{background:#fff;color:#252333}
 </style></head>
 <body>
 <div id="launchSplash" aria-hidden="true"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt="" fetchpriority="high"></div>
@@ -1369,6 +1373,28 @@ document.getElementById("prompt").addEventListener("focus",e=>resizeInput(e.targ
 
 // Remove the decorative startup overlay after its animation.
 setTimeout(()=>document.getElementById("launchSplash")?.remove(),1600);
+
+(function(){
+ const button=document.createElement("button");button.id="askSelection";button.type="button";button.hidden=true;document.body.append(button);
+ let selected="",timer;
+ function hide(){button.hidden=true;selected=""}
+ function update(){
+ const sel=window.getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount){hide();return}
+ const range=sel.getRangeAt(0),ancestor=range.commonAncestorContainer,el=ancestor.nodeType===1?ancestor:ancestor.parentElement;
+ if(!el?.closest("#chat .message.assistant .msg-body")||el.closest(".answer-actions")){hide();return}
+ const value=sel.toString().trim();if(!value){hide();return}
+ const rect=range.getBoundingClientRect();if(!rect.width||rect.bottom<0||rect.top>innerHeight){hide();return}
+ selected=value;button.textContent=window.currentMode==="codex"?"✦ Спросить CodexR":"✦ Спросить ChatGPTR";button.hidden=false;
+ const viewport=window.visualViewport,top=viewport?.offsetTop||0,bottom=top+(viewport?.height||innerHeight);
+ button.style.left=Math.max(12,Math.min(innerWidth-button.offsetWidth-12,rect.left+(rect.width-button.offsetWidth)/2))+"px";
+ button.style.top=Math.max(top+8,Math.min(bottom-button.offsetHeight-8,rect.bottom+14))+"px";
+ }
+ document.addEventListener("selectionchange",()=>{clearTimeout(timer);timer=setTimeout(update,160)});
+ button.addEventListener("pointerdown",e=>e.preventDefault());
+ button.addEventListener("click",()=>{if(!selected)return;const quote=selected;const input=document.getElementById("prompt");input.value="«"+quote+"»\n\n"+input.value;window.getSelection()?.removeAllRanges();hide();resizeInput(input);input.focus();input.setSelectionRange(input.value.length,input.value.length)});
+ document.getElementById("content").addEventListener("scroll",hide,{passive:true});
+ window.addEventListener("resize",hide);
+})();
 </script>
 </body>
 </html>
