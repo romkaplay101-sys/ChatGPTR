@@ -909,6 +909,12 @@ html[data-app-theme=light] #voiceDialog{background:#f8f6fc;color:#242133}
 html[data-app-theme=light] #voiceDialog button:not(#voiceEnd){background:#e8e3f0;color:#242133}
 html[data-app-theme=light] #voiceStatus,html[data-app-theme=light] #voicePrivacy{color:#696375}
 @media(prefers-reduced-motion:reduce){#voiceOrb{animation:none}}
+</style><style id="voiceReactiveOrb">
+#voiceOrb{--voice-level:0;scale:calc(1 + var(--voice-level)*.20);transition:scale .15s ease-out;isolation:isolate}
+#voiceOrb[data-meter=live],#voiceOrb[data-meter=speech]{animation:none;box-shadow:0 0 calc(38px + var(--voice-level)*45px) #9469ff88,0 0 calc(70px + var(--voice-level)*45px) #6d4bd655}
+#voiceOrb[data-phase=speaking]:not([data-meter]){animation-duration:1s}
+html[data-quiet-motion] #voiceOrb{animation:none!important;scale:1!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#voiceOrb{animation:none!important;scale:1!important;transition:none!important}}
 </style></head>
 <body>
 <div id="launchSplash" aria-hidden="true"><div class="hero"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div></div></div>
@@ -1375,7 +1381,27 @@ function startVoice(){
  const v={closed:false,muted:false,rec:null,controller:null,phase:"idle",timer:null,turn:0,mode:window.currentMode||"chat"};voiceSession=v;
  document.getElementById("prompt").blur();document.getElementById("voiceTitle").textContent=v.mode==="codex"?"CodexR":"ChatGPTR";document.getElementById("voiceSymbol").textContent=v.mode==="codex"?"⌘":"✦";caption.textContent="";caption.hidden=true;cc.setAttribute("aria-pressed","false");
  function phase(p,label){v.phase=p;orb.dataset.phase=p;status.textContent=label;mic.setAttribute("aria-pressed",String(v.muted));mic.setAttribute("aria-label",v.muted?"Включить микрофон":"Выключить микрофон");mic.classList.toggle("muted",v.muted);}
- function stop(){clearTimeout(v.timer);const rec=v.rec;v.rec=null;if(rec){rec.onend=null;rec.onresult=null;rec.onerror=null;try{rec.abort()}catch{}}}
+ let meterEpoch=0,stream=null,context=null,frame=0,level=0,boundaryTimer=0;
+ function setLevel(n){orb.style.setProperty("--voice-level",Math.max(0,Math.min(1,n)).toFixed(3));}
+ function stopMeter(){meterEpoch++;cancelAnimationFrame(frame);clearTimeout(boundaryTimer);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(context){context.close().catch(()=>{});context=null}level=0;setLevel(0);orb.removeAttribute("data-meter");}
+ async function startMeter(){
+  const epoch=++meterEpoch;
+  if(getPrefs().motion===false||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC||!navigator.mediaDevices?.getUserMedia)return;
+  try{
+   const input=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+   if(v.closed||v.muted||epoch!==meterEpoch||!v.rec){input.getTracks().forEach(t=>t.stop());return}
+   stream=input;context=new AC();await context.resume();
+   if(v.closed||epoch!==meterEpoch||!context)return;
+   const analyser=context.createAnalyser();analyser.fftSize=512;context.createMediaStreamSource(stream).connect(analyser);
+   const samples=new Float32Array(analyser.fftSize);orb.dataset.meter="live";
+   function tick(){if(v.closed||epoch!==meterEpoch)return;analyser.getFloatTimeDomainData(samples);let power=0;for(const x of samples)power+=x*x;const target=Math.min(1,Math.max(0,(Math.sqrt(power/samples.length)-.012)*8));level+=(target-level)*(target>level?.32:.12);setLevel(level);frame=requestAnimationFrame(tick)}
+   tick();
+  }catch{if(epoch===meterEpoch)stopMeter()}
+ }
+ function speechPulse(){if(v.closed||v.phase!=="speaking")return;orb.dataset.meter="speech";setLevel(.7);clearTimeout(boundaryTimer);boundaryTimer=setTimeout(()=>setLevel(.05),160);}
+ function stop(){stopMeter();clearTimeout(v.timer);const rec=v.rec;v.rec=null;if(rec){rec.onend=null;rec.onresult=null;rec.onerror=null;try{rec.abort()}catch{}}}
  function close(){if(v.closed)return;v.closed=true;v.turn++;stop();v.controller?.abort();synth?.cancel();voiceSession=null;busy=false;document.getElementById("send").disabled=false;if(d.open)d.close();}
  v.close=close;
  function listen(){
@@ -1383,8 +1409,8 @@ function startVoice(){
   if(!Speech){v.muted=true;phase("idle","Распознавание речи недоступно в этом браузере.");return}
   let text="",submitted=false;const rec=new Speech();v.rec=rec;rec.lang="ru-RU";rec.continuous=false;rec.interimResults=true;
   function submit(){if(submitted||v.closed||v.muted||v.rec!==rec||!text.trim())return;submitted=true;stop();ask(text.trim());}
-  rec.onstart=()=>{if(v.rec===rec)phase("listening","Слушаю…")};
-  rec.onresult=e=>{if(v.rec!==rec)return;text=Array.from(e.results,x=>x[0].transcript).join(" ");caption.textContent=text;clearTimeout(v.timer);if(Array.from(e.results).every(x=>x.isFinal))submit();else v.timer=setTimeout(submit,1700);};
+  rec.onstart=()=>{if(v.rec===rec){phase("listening","Слушаю…");startMeter()}};
+  rec.onresult=e=>{if(v.rec!==rec)return;text=Array.from(e.results,x=>x[0].transcript).join(" ");caption.textContent=text;if(!orb.dataset.meter){setLevel(.55);clearTimeout(boundaryTimer);boundaryTimer=setTimeout(()=>setLevel(0),220)}clearTimeout(v.timer);if(Array.from(e.results).every(x=>x.isFinal))submit();else v.timer=setTimeout(submit,1700);};
   rec.onerror=e=>{if(v.rec!==rec)return;stop();v.muted=true;phase("idle",e.error==="not-allowed"?"Разреши доступ к микрофону в Safari.":"Распознавание остановлено. Нажми на микрофон.");};
   rec.onend=()=>{if(v.rec!==rec)return;if(text.trim()){submit();return}stop();v.muted=true;phase("idle","Нажми на микрофон, чтобы продолжить.");};
   try{phase("listening","Подключаю микрофон…");rec.start()}catch{stop();v.muted=true;phase("idle","Нажми на микрофон для запуска.");}
@@ -1392,8 +1418,9 @@ function startVoice(){
  function speak(reply){
   if(v.closed)return;if(!synth||!window.SpeechSynthesisUtterance){v.muted=true;phase("idle","Озвучивание недоступно. Ответ сохранён в чате.");return}
   const turn=v.turn,utter=new SpeechSynthesisUtterance(reply);utter.lang="ru-RU";const russian=synth.getVoices().find(x=>x.lang.toLowerCase().startsWith("ru"));if(russian)utter.voice=russian;v.utter=utter;
-  utter.onend=()=>{if(v.closed||turn!==v.turn)return;phase("idle",v.muted?"Микрофон выключен":"Слушаю…");if(!v.muted)listen()};
-  utter.onerror=()=>{if(v.closed||turn!==v.turn)return;v.muted=true;phase("idle","Не удалось озвучить ответ. Нажми на микрофон.")};
+  utter.onstart=()=>{if(!v.closed&&turn===v.turn)speechPulse()};utter.onboundary=()=>{if(!v.closed&&turn===v.turn)speechPulse()};
+  utter.onend=()=>{if(v.closed||turn!==v.turn)return;stopMeter();phase("idle",v.muted?"Микрофон выключен":"Слушаю…");if(!v.muted)listen()};
+  utter.onerror=()=>{if(v.closed||turn!==v.turn)return;stopMeter();v.muted=true;phase("idle","Не удалось озвучить ответ. Нажми на микрофон.")};
   phase("speaking","Отвечаю…");try{synth.speak(utter)}catch{v.muted=true;phase("idle","Озвучивание недоступно.")}
  }
  async function ask(message){
@@ -1407,7 +1434,7 @@ function startVoice(){
    history.push({role:"user",content:message},{role:"assistant",content:reply});saveMemory();renderConversation();caption.textContent=reply;speak(reply);
   }catch(e){if(!v.closed&&turn===v.turn){v.muted=true;phase("idle","Не удалось получить ответ. Нажми на микрофон.");}}finally{clearTimeout(timeout);}
  }
- mic.onclick=()=>{if(v.closed)return;if(v.phase==="speaking"){v.turn++;synth?.cancel();v.muted=false;phase("idle","Слушаю…");listen();return}v.muted=!v.muted;if(v.muted){stop();phase(v.phase==="waiting"?"waiting":"idle",v.phase==="waiting"?"Думаю…":"Микрофон выключен");}else if(v.phase!=="waiting"){phase("idle","Слушаю…");listen()}else phase("waiting","Думаю…");};
+ mic.onclick=()=>{if(v.closed)return;if(v.phase==="speaking"){v.turn++;stopMeter();synth?.cancel();v.muted=false;phase("idle","Слушаю…");listen();return}v.muted=!v.muted;if(v.muted){stop();phase(v.phase==="waiting"?"waiting":"idle",v.phase==="waiting"?"Думаю…":"Микрофон выключен");}else if(v.phase!=="waiting"){phase("idle","Слушаю…");listen()}else phase("waiting","Думаю…");};
  document.getElementById("voiceEnd").onclick=close;cc.onclick=()=>{caption.hidden=!caption.hidden;cc.setAttribute("aria-pressed",String(!caption.hidden));};
  d.oncancel=e=>{e.preventDefault();close()};d.onclose=close;
  try{d.showModal()}catch{voiceSession=null;return}
