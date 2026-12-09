@@ -758,18 +758,38 @@ button:active {
 <script>
 const API_URL="https://chatgptr-api.onrender.com/api/chat";
 let history=[];
+let chats=[],activeChat=null;
 function memoryKey(){return "chatgptr_memory_"+(window.currentMode||"chat")}
-function saveMemory(){try{localStorage.setItem(memoryKey(),JSON.stringify(history.slice(-20)))}catch(e){console.warn("Memory save failed",e)}}
-function restoreMemory(){
-  try{const saved=JSON.parse(localStorage.getItem(memoryKey())||"[]");history=Array.isArray(saved)?saved.filter(x=>x&&["user","assistant"].includes(x.role)&&typeof x.content==="string").slice(-20):[]}catch{history=[]}
-  document.getElementById("chat").innerHTML="";
-  document.getElementById("history").innerHTML="";
-  if(history.length){
-    document.getElementById("welcome").style.display="none";
-    document.getElementById("codexWelcome").style.display="none";
-    document.getElementById("chat").style.display="flex";
-    for(const entry of history){const el=addMessage(entry.role,entry.content);if(entry.role==="assistant")renderCodeBlocks(el,entry.content);else{const item=document.createElement("div");item.className="history-item";item.textContent=entry.content;document.getElementById("history").prepend(item)}}
+function chatsKey(){return memoryKey()+"_chats_v1"}
+function persistChats(){try{localStorage.setItem(chatsKey(),JSON.stringify({chats,activeChat}))}catch(e){console.warn("Chat storage failed",e)}}
+function saveMemory(){
+  if(!history.length)return;
+  let c=chats.find(x=>x.id===activeChat);
+  if(!c){c={id:Date.now().toString(36)+Math.random().toString(36).slice(2),title:(history.find(x=>x.role==="user")?.content||"Новый чат").slice(0,70),messages:[]};chats.unshift(c);activeChat=c.id}
+  c.messages=history.slice();c.updated=Date.now();persistChats();renderHistory();
+}
+function renderHistory(){
+  const list=document.getElementById("history");list.innerHTML="";
+  for(const c of chats.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))){
+    const row=document.createElement("div");row.className="history-item";row.style.cssText="display:flex;align-items:center;gap:6px;"+(c.id===activeChat?"background:var(--panel2);color:white;":"");
+    const title=document.createElement("span");title.textContent=c.title;title.style.cssText="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis";row.append(title);
+    row.onclick=()=>{if(busy)return;activeChat=c.id;history=c.messages.slice();persistChats();renderConversation();document.getElementById("sidebar").classList.remove("open")};
+    const menu=document.createElement("button");menu.type="button";menu.textContent="⋯";menu.setAttribute("aria-label","Действия с чатом");menu.style.cssText="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 5px";
+    menu.onclick=e=>{e.stopPropagation();if(busy)return;const action=prompt("1 — Переименовать, 2 — Удалить");if(action==="1"){const name=prompt("Название чата",c.title);if(name&&name.trim()){c.title=name.trim().slice(0,100);persistChats();renderHistory()}}else if(action==="2"&&confirm("Удалить этот чат?")){chats=chats.filter(x=>x.id!==c.id);if(activeChat===c.id){activeChat=null;history=[];renderConversation()}persistChats();renderHistory()}};
+    row.append(menu);list.append(row);
   }
+}
+function renderConversation(){
+  const chat=document.getElementById("chat");chat.innerHTML="";chat.style.display=history.length?"flex":"none";
+  document.getElementById("welcome").style.display=!history.length&&window.currentMode!=="codex"?"block":"none";
+  document.getElementById("codexWelcome").style.display=!history.length&&window.currentMode==="codex"?"block":"none";
+  for(const entry of history){const el=addMessage(entry.role,entry.content);if(entry.role==="assistant")renderCodeBlocks(el,entry.content)}
+  renderHistory();
+}
+function restoreMemory(){
+  chats=[];activeChat=null;history=[];
+  try{const raw=localStorage.getItem(chatsKey());if(raw){const saved=JSON.parse(raw);chats=Array.isArray(saved.chats)?saved.chats:[];activeChat=saved.activeChat||null;history=chats.find(x=>x.id===activeChat)?.messages.slice()||[]}else{const old=JSON.parse(localStorage.getItem(memoryKey())||"[]");if(Array.isArray(old)&&old.length){history=old;saveMemory()}else persistChats()}}catch(e){console.warn("Chat restore failed",e)}
+  renderConversation();
 }
 let busy=false;
 let selectedFile=null;
@@ -806,7 +826,7 @@ window.switchMode = function(mode){
 function handleKey(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}}
 function quickPrompt(text){document.getElementById("prompt").value=text;sendMessage()}
 function attachFile(input){selectedFile=input.files[0];document.getElementById("attachment").textContent=selectedFile?"Прикреплён файл: "+selectedFile.name:""}
-function newChat(){if(busy)return;history=[];saveMemory();document.getElementById("chat").innerHTML="";document.getElementById("chat").style.display="none";document.getElementById("welcome").style.display=window.currentMode==="codex"?"none":"block";document.getElementById("codexWelcome").style.display=window.currentMode==="codex"?"block":"none";document.getElementById("prompt").value="";document.getElementById("history").innerHTML="";document.getElementById("sidebar").classList.remove("open")}
+function newChat(){if(busy)return;activeChat=null;history=[];persistChats();renderConversation();document.getElementById('prompt').value='';document.getElementById('sidebar').classList.remove('open')}
 function addMessage(role,text){
 const chat=document.getElementById("chat");
 const item=document.createElement("div");
@@ -911,7 +931,7 @@ body:JSON.stringify({
   message:window.currentMode==="codex"
     ? message
     : message,
-  history:history,
+  history:history.slice(-20),
 mode:window.currentMode||"chat"
 })
 });
@@ -922,8 +942,8 @@ if(!reply)throw new Error("Сервер не вернул текст ответ�
 await streamText(answer,reply);
 requestAnimationFrame(()=>renderCodeBlocks(answer,reply));
 history.push({role:"user",content:message},{role:"assistant",content:reply});
-history=history.slice(-20);saveMemory();
-const item=document.createElement("div");item.className="history-item";item.textContent=message;document.getElementById("history").prepend(item);
+saveMemory();
+
 }catch(error){
 answer.textContent="Не удалось получить ответ от ИИ. "+error.message+" Проверь подключение сервера.";
 }
