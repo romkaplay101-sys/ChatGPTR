@@ -933,10 +933,24 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 #profileName{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidebar .profile{cursor:pointer}
 #historyLabel{overflow-wrap:anywhere}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script><style id="accountAuthStyle">
+#authGate{position:fixed;inset:0;z-index:9000;overflow:auto;background:radial-gradient(ellipse at 50% 20%,#30204e,#10101b 58%);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+#authGate[hidden],#authGate [hidden]{display:none!important}
+#authGate .authPanel{width:min(100%,390px);margin:auto;text-align:center;padding:26px 0}
+#authGate .orb{margin:0 auto 30px}
+#authGate h1{font-size:27px;margin:12px 0}
+#authGate form{display:grid;gap:14px;text-align:left;margin-top:24px}
+#authGate label{display:grid;gap:7px;font-size:14px;color:#ded6ef}
+#authGate input,#authGate button{font:inherit;font-size:16px;box-sizing:border-box;border:1px solid #ffffff30;border-radius:16px;background:#ffffff0b;color:white;padding:14px;width:100%}
+#authGate #authSubmit{background:#7955ce;font-weight:650}
+#authGate button{cursor:pointer}
+#authGate button:disabled{opacity:.5}
+#authGate #authForgot{border:0;background:none;color:#c5b3ff}
+#authNotice{font-size:14px;min-height:20px;line-height:1.5;color:#e3cfff}
 </style></head>
 <body>
 <div id="launchSplash" aria-hidden="true"><div class="hero"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div></div></div>
-<div class="app">
+<section id="authGate" aria-label="Авторизация"><div class="authPanel"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div><h1>ChatGPTR</h1><p>Твой персональный ИИ-помощник</p><h2 id="authHeading">Войти</h2><form onsubmit="event.preventDefault();submitAuth()"><label id="authEmailWrap">Электронная почта<input type="email" id="authEmail" autocomplete="email" required></label><label id="authPasswordWrap">Пароль<input type="password" id="authPassword" autocomplete="current-password" maxlength="128" required></label><button id="authSubmit" type="submit" disabled>Войти</button><button type="button" id="authToggle" onclick="authView(authMode==='login'?'signup':'login')">Создать аккаунт</button><button type="button" id="authForgot" onclick="authView('reset')">Забыл пароль?</button></form><p id="authNotice" role="status" aria-live="polite">Подключение…</p></div></section><div class="app" inert>
 <aside class="sidebar" id="sidebar">
 <div class="logo"><div class="logo-icon brand-icon"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt=""></div>ChatGPTR</div>
 <button class="new-chat" onclick="newChat()">＋ Новый чат</button>
@@ -1031,14 +1045,71 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 </div>
 </main>
 </div>
-<dialog id="voiceDialog" aria-labelledby="voiceTitle"><header><span id="voiceTitle">ChatGPTR</span><button id="voiceCC" aria-label="Субтитры" aria-pressed="false">CC</button></header><div id="voiceCenter"><div id="voiceOrb" aria-hidden="true"><span id="voiceSymbol">✦</span></div><div id="voiceStatus" role="status">Подключение…</div><div id="voiceCaption" hidden></div></div><footer><button id="voiceMic" aria-label="Выключить микрофон" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/><path class="mutedLine" d="M3 3l18 18"/></svg></button><button id="voiceEnd" aria-label="Завершить разговор"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></footer><p id="voicePrivacy">Распознанный текст отправляется серверу ИИ.</p></dialog><dialog id="projectsDialog" class="workspaceDialog" aria-labelledby="projectsTitle"><header><h2 id="projectsTitle">Проекты</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();createProject()"><label for="projectName">Название нового проекта</label><input id="projectName" maxlength="80" placeholder="Например, мой сайт" required><button type="submit" class="workspacePrimary">＋ Создать проект</button></form><div id="projectList"></div><p class="workspaceNote">Чаты каждого проекта хранятся отдельно в этом браузере. Общая память ИИ остаётся доступной.</p></dialog><dialog id="profileDialog" class="workspaceDialog" aria-labelledby="profileTitle"><header><h2 id="profileTitle">Мой профиль</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();saveProfile()"><label for="profileInput">Твоё имя</label><input id="profileInput" maxlength="80" placeholder="Как к тебе обращаться"><label for="profileStyle">Стиль ответов</label><select id="profileStyle"><option value="">Обычный</option><option value="Кратко">Краткий</option><option value="Подробно">Подробный</option></select><button type="submit" class="workspacePrimary">Сохранить</button></form><p class="workspaceNote">Локальный профиль. Имя и стиль передаются ИИ при запросе. Вход в аккаунт и облачная синхронизация пока не подключены.</p></dialog><dialog id="settingsDialog" aria-labelledby="settingsTitle"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button id="settingsBack" onclick="showSettings('home')" aria-label="Назад">‹</button><h2 id="settingsTitle">Настройки</h2><button onclick="document.getElementById('settingsDialog').close()" aria-label="Закрыть">✕</button></div><div id="settingsBody"></div></dialog><dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Общая память ChatGPTR и CodexR на этом устройстве.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
+<dialog id="voiceDialog" aria-labelledby="voiceTitle"><header><span id="voiceTitle">ChatGPTR</span><button id="voiceCC" aria-label="Субтитры" aria-pressed="false">CC</button></header><div id="voiceCenter"><div id="voiceOrb" aria-hidden="true"><span id="voiceSymbol">✦</span></div><div id="voiceStatus" role="status">Подключение…</div><div id="voiceCaption" hidden></div></div><footer><button id="voiceMic" aria-label="Выключить микрофон" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/><path class="mutedLine" d="M3 3l18 18"/></svg></button><button id="voiceEnd" aria-label="Завершить разговор"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></footer><p id="voicePrivacy">Распознанный текст отправляется серверу ИИ.</p></dialog><dialog id="projectsDialog" class="workspaceDialog" aria-labelledby="projectsTitle"><header><h2 id="projectsTitle">Проекты</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();createProject()"><label for="projectName">Название нового проекта</label><input id="projectName" maxlength="80" placeholder="Например, мой сайт" required><button type="submit" class="workspacePrimary">＋ Создать проект</button></form><div id="projectList"></div><p class="workspaceNote">Чаты каждого проекта хранятся отдельно в этом браузере. Общая память ИИ остаётся доступной.</p></dialog><dialog id="profileDialog" class="workspaceDialog" aria-labelledby="profileTitle"><header><h2 id="profileTitle">Мой профиль</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();saveProfile()"><label for="profileInput">Твоё имя</label><input id="profileInput" maxlength="80" placeholder="Как к тебе обращаться"><label for="profileStyle">Стиль ответов</label><select id="profileStyle"><option value="">Обычный</option><option value="Кратко">Краткий</option><option value="Подробно">Подробный</option></select><button type="submit" class="workspacePrimary">Сохранить</button></form><p id="accountEmail" class="workspaceNote"></p><button type="button" onclick="signOutAccount()" style="width:100%;margin-top:8px">Выйти из аккаунта</button><p class="workspaceNote">Имя и стиль передаются ИИ при запросе. Чаты и настройки пока хранятся только в этом браузере.</p></dialog><dialog id="settingsDialog" aria-labelledby="settingsTitle"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button id="settingsBack" onclick="showSettings('home')" aria-label="Назад">‹</button><h2 id="settingsTitle">Настройки</h2><button onclick="document.getElementById('settingsDialog').close()" aria-label="Закрыть">✕</button></div><div id="settingsBody"></div></dialog><dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Общая память ChatGPTR и CodexR на этом устройстве.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
+
+const SUPABASE_URL="https://sfuydsoafeniwzanvsfw.supabase.co";
+const SUPABASE_KEY="sb_publishable_bwfnhC7fDGvfad7k_yKEEA_7J7d6p6e";
+const authClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let accountId=null,authMode="login",authReady=false,authPending=false,recovering=false;
+const accountStorage={
+ getItem(k){return accountId?localStorage.getItem("cg_account_"+accountId+"_"+k):null},
+ setItem(k,v){if(accountId)localStorage.setItem("cg_account_"+accountId+"_"+k,v)},
+ removeItem(k){if(accountId)localStorage.removeItem("cg_account_"+accountId+"_"+k)}
+};
+function authNotice(t){document.getElementById("authNotice").textContent=t;}
+function authView(mode){
+ authMode=mode;const reset=mode==="reset",change=mode==="change";
+ document.getElementById("authHeading").textContent=({login:"Войти",signup:"Создать аккаунт",reset:"Восстановить пароль",change:"Новый пароль"})[mode];
+ document.getElementById("authEmailWrap").hidden=change;
+ document.getElementById("authEmail").required=!change;
+ document.getElementById("authPasswordWrap").hidden=reset;
+ const pass=document.getElementById("authPassword");pass.required=!reset;pass.value="";pass.autocomplete=mode==="login"?"current-password":"new-password";
+ document.getElementById("authSubmit").textContent=({login:"Войти",signup:"Создать аккаунт",reset:"Отправить письмо",change:"Сохранить пароль"})[mode];
+ document.getElementById("authToggle").hidden=change;document.getElementById("authToggle").textContent=mode==="login"?"Создать аккаунт":"Вернуться ко входу";
+ document.getElementById("authForgot").hidden=mode!=="login";authNotice("");
+}
+function showAuth(){document.getElementById("authGate").hidden=false;document.querySelector(".app").inert=true;}
+function applyAccount(session){
+ const next=session?.user?.id||null;
+ if(accountId!==next){if(typeof voiceSession!=="undefined")voiceSession?.close();for(const d of document.querySelectorAll("dialog[open]"))d.close();accountId=next;activeProject=null;window.currentMode="chat";document.getElementById("prompt").value="";clearAttachment();window.switchMode("chat");restoreMemory();applyPrefs();}
+ document.getElementById("accountEmail").textContent=session?.user?.email||"";
+ if(next&&!recovering){document.getElementById("authGate").hidden=true;document.querySelector(".app").inert=false;document.getElementById("authPassword").value="";}else showAuth();
+}
+async function submitAuth(){
+ if(!authReady||authPending||!authClient)return;
+ const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
+ if(authMode!=="reset"&&password.length<8&&authMode!=="login"){authNotice("Пароль должен содержать минимум 8 символов.");return}
+ authPending=true;document.getElementById("authSubmit").disabled=true;authNotice("Подключение…");
+ try{
+ const redirectTo="https://chatgptr.onrender.com/";
+ let result;
+ if(authMode==="signup"){result=await authClient.auth.signUp({email,password,options:{emailRedirectTo:redirectTo}});}
+ else if(authMode==="reset"){result=await authClient.auth.resetPasswordForEmail(email,{redirectTo});}
+ else if(authMode==="change"){result=await authClient.auth.updateUser({password});}
+ else result=await authClient.auth.signInWithPassword({email,password});
+ if(result.error)throw result.error;
+ if(authMode==="signup"&&!result.data.session){authView("login");authNotice("Если регистрация доступна, проверь письмо для подтверждения адреса.");}
+ else if(authMode==="reset"){authView("login");authNotice("Если аккаунт существует, проверь письмо для восстановления пароля.");}
+ else if(authMode==="change"){recovering=false;authView("login");const {data}=await authClient.auth.getSession();applyAccount(data.session);}
+ else if(result.data?.session)applyAccount(result.data.session);
+ }catch(e){const code=e?.code;authNotice(({invalid_credentials:"Неверная почта или пароль.",email_not_confirmed:"Сначала подтверди электронную почту.",over_email_send_rate_limit:"Слишком много писем. Попробуй позже.",weak_password:"Выбери более надёжный пароль.",signup_disabled:"Регистрация пока отключена."})[code]||"Не удалось выполнить запрос. Проверь данные и подключение.");}
+ finally{authPending=false;document.getElementById("authSubmit").disabled=false;document.getElementById("authPassword").value="";}
+}
+async function signOutAccount(){if(busy){alert("Дождись завершения ответа.");return}if(!authClient)return;const {error}=await authClient.auth.signOut({scope:"local"});if(error){alert("Не удалось выйти. Попробуй снова.");return}recovering=false;authView("login");applyAccount(null);}
+async function initAuth(){
+ showAuth();authView("login");
+ if(!authClient){authNotice("Не удалось загрузить авторизацию. Обнови страницу.");return}
+ authClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){recovering=true;authView("change");}if(event==="SIGNED_OUT"){recovering=false;authView("login");}setTimeout(()=>applyAccount(session),0);});
+ try{const {data,error}=await authClient.auth.getSession();if(error)throw error;authReady=true;document.getElementById("authSubmit").disabled=false;applyAccount(data.session);}catch{authNotice("Не удалось подключиться к авторизации. Обнови страницу.");}
+}
+
 const API_URL="https://chatgptr-api.onrender.com/api/chat";
 let history=[];
 let chats=[],activeChat=null;
 let activeProject=null;
 function memoryKey(){return "chatgptr_memory_"+(window.currentMode||"chat")+(activeProject?"_project_"+activeProject:"")}
 function chatsKey(){return memoryKey()+"_chats_v1"}
-function persistChats(){try{localStorage.setItem(chatsKey(),JSON.stringify({chats,activeChat}))}catch(e){console.warn("Chat storage failed",e)}}
+function persistChats(){try{accountStorage.setItem(chatsKey(),JSON.stringify({chats,activeChat}))}catch(e){console.warn("Chat storage failed",e)}}
 function saveMemory(){
   if(!history.length)return;
   let c=chats.find(x=>x.id===activeChat);
@@ -1065,7 +1136,7 @@ function renderConversation(){
 }
 function restoreMemory(){
   chats=[];activeChat=null;history=[];
-  try{const raw=localStorage.getItem(chatsKey());if(raw){const saved=JSON.parse(raw);chats=Array.isArray(saved.chats)?saved.chats:[];activeChat=saved.activeChat||null;history=chats.find(x=>x.id===activeChat)?.messages.slice()||[]}else{const old=JSON.parse(localStorage.getItem(memoryKey())||"[]");if(Array.isArray(old)&&old.length){history=old;saveMemory()}else persistChats()}}catch(e){console.warn("Chat restore failed",e)}
+  try{const raw=accountStorage.getItem(chatsKey());if(raw){const saved=JSON.parse(raw);chats=Array.isArray(saved.chats)?saved.chats:[];activeChat=saved.activeChat||null;history=chats.find(x=>x.id===activeChat)?.messages.slice()||[]}else{const old=JSON.parse(accountStorage.getItem(memoryKey())||"[]");if(Array.isArray(old)&&old.length){history=old;saveMemory()}else persistChats()}}catch(e){console.warn("Chat restore failed",e)}
   renderConversation();
 }
 let busy=false;
@@ -1283,18 +1354,18 @@ function renderCodeBlocks(element,text){
 }
 
 const LONG_MEMORY_KEY="chatgptr_long_memory_v1";
-function readLongMemory(){try{const a=JSON.parse(localStorage.getItem(LONG_MEMORY_KEY)||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,100):[]}catch{return []}}
+function readLongMemory(){try{const a=JSON.parse(accountStorage.getItem(LONG_MEMORY_KEY)||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,100):[]}catch{return []}}
 function memoryCommand(message){
  const m=message.trim();
- if(/^забудь (всё|все)[.!]?$/i.test(m)){if(!confirm("Очистить долговременную память? История чатов останется."))return "Очистка отменена.";localStorage.removeItem(LONG_MEMORY_KEY);return "Долговременная память очищена."}
+ if(/^забудь (всё|все)[.!]?$/i.test(m)){if(!confirm("Очистить долговременную память? История чатов останется."))return "Очистка отменена.";accountStorage.removeItem(LONG_MEMORY_KEY);return "Долговременная память очищена."}
  if(/^что ты обо мне помнишь[?!.]?$/i.test(m)){const a=readLongMemory();return a.length?"Я помню:\n"+a.map((x,i)=>(i+1)+". "+x).join("\n"):"В долговременной памяти пока ничего нет."}
  const match=m.match(/^запомни(?:,? что|:)?\s+([\s\S]+)$/i);
- if(match){if(!memoryEnabled())return "Память выключена. Включи её в настройках.";const fact=match[1].trim();if(fact.length>500)return "Сократи запись до 500 символов.";const a=readLongMemory();if(a.includes(fact))return "Это уже сохранено.";if(a.length>=100)return "Память заполнена (100 записей).";localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify([...a,fact]));return "Запомнил: "+fact}
+ if(match){if(!memoryEnabled())return "Память выключена. Включи её в настройках.";const fact=match[1].trim();if(fact.length>500)return "Сократи запись до 500 символов.";const a=readLongMemory();if(a.includes(fact))return "Это уже сохранено.";if(a.length>=100)return "Память заполнена (100 записей).";accountStorage.setItem(LONG_MEMORY_KEY,JSON.stringify([...a,fact]));return "Запомнил: "+fact}
  return null;
 }
 
-function readProjects(){try{const p=JSON.parse(localStorage.getItem("chatgptr_projects_v1")||"[]");return Array.isArray(p)?p.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"):[]}catch{return []}}
-function writeProjects(p){try{localStorage.setItem("chatgptr_projects_v1",JSON.stringify(p));return true}catch{alert("Не удалось сохранить проекты. Проверь свободное место.");return false}}
+function readProjects(){try{const p=JSON.parse(accountStorage.getItem("chatgptr_projects_v1")||"[]");return Array.isArray(p)?p.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"):[]}catch{return []}}
+function writeProjects(p){try{accountStorage.setItem("chatgptr_projects_v1",JSON.stringify(p));return true}catch{alert("Не удалось сохранить проекты. Проверь свободное место.");return false}}
 function updateWorkspace(){
  const project=readProjects().find(p=>p.id===activeProject);
  const mode=window.currentMode||"chat";
@@ -1311,14 +1382,14 @@ function renderProjects(){const list=document.getElementById("projectList");list
  const action=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;actions.append(b)};
  action("Чат",()=>enterProject(p.id,"chat"));action("CodexR",()=>enterProject(p.id,"codex"));
  action("Переименовать",()=>{const name=prompt("Название проекта",p.name);if(!name?.trim())return;const all=readProjects();const item=all.find(x=>x.id===p.id);if(!item)return;item.name=name.trim().slice(0,80);if(writeProjects(all)){renderProjects();updateWorkspace()}});
- action("Удалить",()=>{if(busy||!confirm("Удалить проект и все его чаты?"))return;if(!writeProjects(readProjects().filter(x=>x.id!==p.id)))return;for(const m of ["chat","codex"]){const key="chatgptr_memory_"+m+"_project_"+p.id;localStorage.removeItem(key);localStorage.removeItem(key+"_chats_v1")}if(activeProject===p.id){activeProject=null;window.switchMode("chat")}renderProjects()});row.append(actions);list.append(row)}
+ action("Удалить",()=>{if(busy||!confirm("Удалить проект и все его чаты?"))return;if(!writeProjects(readProjects().filter(x=>x.id!==p.id)))return;for(const m of ["chat","codex"]){const key="chatgptr_memory_"+m+"_project_"+p.id;accountStorage.removeItem(key);accountStorage.removeItem(key+"_chats_v1")}if(activeProject===p.id){activeProject=null;window.switchMode("chat")}renderProjects()});row.append(actions);list.append(row)}
 }
 function updateProfile(){const p=getPrefs(),name=typeof p.name==="string"?p.name.trim():"";document.getElementById("profileName").textContent=name||"Мой профиль";document.getElementById("profileInitial").textContent=Array.from(name||"U")[0].toUpperCase()}
 function openProfile(){document.getElementById("sidebar").classList.remove("open");const p=getPrefs();document.getElementById("profileInput").value=p.name||"";document.getElementById("profileStyle").value=p.style||"";const d=document.getElementById("profileDialog");if(!d.open)d.showModal()}
-function saveProfile(){const p=getPrefs();p.name=document.getElementById("profileInput").value.trim().slice(0,80);p.style=document.getElementById("profileStyle").value;try{localStorage.setItem("chatgptr_prefs",JSON.stringify(p));applyPrefs();document.getElementById("profileDialog").close()}catch{alert("Не удалось сохранить профиль.")}}
+function saveProfile(){const p=getPrefs();p.name=document.getElementById("profileInput").value.trim().slice(0,80);p.style=document.getElementById("profileStyle").value;try{accountStorage.setItem("chatgptr_prefs",JSON.stringify(p));applyPrefs();document.getElementById("profileDialog").close()}catch{alert("Не удалось сохранить профиль.")}}
 
-function getPrefs(){try{return JSON.parse(localStorage.getItem("chatgptr_prefs")||"{}")||{}}catch{return {}}}
-function setPref(key,value){const p=getPrefs();p[key]=value;localStorage.setItem("chatgptr_prefs",JSON.stringify(p));applyPrefs()}
+function getPrefs(){try{return JSON.parse(accountStorage.getItem("chatgptr_prefs")||"{}")||{}}catch{return {}}}
+function setPref(key,value){const p=getPrefs();p[key]=value;accountStorage.setItem("chatgptr_prefs",JSON.stringify(p));applyPrefs()}
 function applyPrefs(){const p=getPrefs();updateProfile();document.documentElement.dataset.appTheme=p.theme||"dark";document.documentElement.toggleAttribute("data-quiet-motion",p.motion===false);document.getElementById("chat").style.fontSize=(p.font||16)+"px"}
 function toggleTheme(){setPref("theme",getPrefs().theme==="light"?"dark":"light")}
 function openSettings(){document.getElementById("sidebar").classList.remove("open");showSettings("home");document.getElementById("settingsDialog").showModal()}
@@ -1330,14 +1401,14 @@ if(section==="home"){for(const [key,label] of [["general","⚙ Общие"],["ap
 if(section==="general"){note("Язык интерфейса: русский. Другие языки пока не поддерживаются.");note("Настройки сохраняются на этом устройстве.")}
 if(section==="appearance"){choice("Тема","theme",[["dark","Тёмная"],["light","Светлая"]],"dark");choice("Размер текста чата","font",[["14","Маленький"],["16","Обычный"],["19","Большой"]],"16");const l=document.createElement("label");const c=document.createElement("input");c.type="checkbox";c.checked=p.motion!==false;c.onchange=()=>setPref("motion",c.checked);l.append(document.createTextNode("Анимации"),c);body.append(l)}
 if(section==="personal"){const l=document.createElement("label");l.textContent="Как к тебе обращаться";const i=document.createElement("input");i.value=p.name||"";i.maxLength=80;i.onchange=()=>setPref("name",i.value.trim());l.append(i);body.append(l);choice("Стиль ответов","style",[["","Обычный"],["Кратко","Краткий"],["Подробно","Подробный"]],"");note("Имя и стиль передаются ИИ при запросе.")}
-if(section==="data"){button("Экспортировать историю",()=>{const data={};for(const mode of ["chat","codex"]){const key="chatgptr_memory_"+mode;data[mode]=JSON.parse(localStorage.getItem(key+"_chats_v1")||"null")||JSON.parse(localStorage.getItem(key)||"[]")}const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="chatgptr-history.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});button("Удалить всю историю",()=>{if(busy){alert("Дождись ответа ИИ.");return}if(!confirm("Удалить все чаты ChatGPTR и CodexR? Это необратимо. Память останется."))return;for(const mode of ["chat","codex"]){const key="chatgptr_memory_"+mode;localStorage.removeItem(key);localStorage.removeItem(key+"_chats_v1")}restoreMemory();note("История удалена.")})}
+if(section==="data"){button("Экспортировать историю",()=>{const data={};for(const mode of ["chat","codex"]){const key="chatgptr_memory_"+mode;data[mode]=JSON.parse(accountStorage.getItem(key+"_chats_v1")||"null")||JSON.parse(accountStorage.getItem(key)||"[]")}const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="chatgptr-history.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});button("Удалить всю историю",()=>{if(busy){alert("Дождись ответа ИИ.");return}if(!confirm("Удалить все чаты ChatGPTR и CodexR? Это необратимо. Память останется."))return;for(const mode of ["chat","codex"]){const key="chatgptr_memory_"+mode;accountStorage.removeItem(key);accountStorage.removeItem(key+"_chats_v1")}restoreMemory();note("История удалена.")})}
 if(section==="about"){note("ChatGPTR / CodexR");note("Обновление: 9 декабря 2026");note("ИИ может ошибаться. Проверяй важную информацию.")}
 }
-function memoryEnabled(){return localStorage.getItem("chatgptr_memory_enabled")!=="false"}
-function setMemoryEnabled(value){localStorage.setItem("chatgptr_memory_enabled",String(value));renderMemorySettings()}
+function memoryEnabled(){return accountStorage.getItem("chatgptr_memory_enabled")!=="false"}
+function setMemoryEnabled(value){accountStorage.setItem("chatgptr_memory_enabled",String(value));renderMemorySettings()}
 function openMemorySettings(){document.getElementById("sidebar").classList.remove("open");renderMemorySettings();const d=document.getElementById("memoryDialog");if(!d.open)d.showModal()}
-function renderMemorySettings(){document.getElementById("memoryEnabled").checked=memoryEnabled();const list=document.getElementById("memoryEntries");list.replaceChildren();const a=readLongMemory();if(!a.length){list.textContent="Нет сохранённых сведений.";return}a.forEach((fact,i)=>{const row=document.createElement("div");row.className="memrow";const label=document.createElement("span");label.textContent=fact;const edit=document.createElement("button");edit.textContent="✎";edit.setAttribute("aria-label","Редактировать");edit.onclick=()=>{const v=prompt("Редактировать запись",fact);if(v===null||!v.trim()||v.trim().length>500)return;const entries=readLongMemory();entries[i]=v.trim();localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify(entries));renderMemorySettings()};const del=document.createElement("button");del.textContent="Удалить";del.onclick=()=>{if(!confirm("Удалить запись?"))return;const entries=readLongMemory();entries.splice(i,1);localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify(entries));renderMemorySettings()};row.append(label,edit,del);list.append(row)})}
-function clearMemorySettings(){if(confirm("Очистить всю долговременную память? История чатов останется.")){localStorage.removeItem(LONG_MEMORY_KEY);renderMemorySettings()}}
+function renderMemorySettings(){document.getElementById("memoryEnabled").checked=memoryEnabled();const list=document.getElementById("memoryEntries");list.replaceChildren();const a=readLongMemory();if(!a.length){list.textContent="Нет сохранённых сведений.";return}a.forEach((fact,i)=>{const row=document.createElement("div");row.className="memrow";const label=document.createElement("span");label.textContent=fact;const edit=document.createElement("button");edit.textContent="✎";edit.setAttribute("aria-label","Редактировать");edit.onclick=()=>{const v=prompt("Редактировать запись",fact);if(v===null||!v.trim()||v.trim().length>500)return;const entries=readLongMemory();entries[i]=v.trim();accountStorage.setItem(LONG_MEMORY_KEY,JSON.stringify(entries));renderMemorySettings()};const del=document.createElement("button");del.textContent="Удалить";del.onclick=()=>{if(!confirm("Удалить запись?"))return;const entries=readLongMemory();entries.splice(i,1);accountStorage.setItem(LONG_MEMORY_KEY,JSON.stringify(entries));renderMemorySettings()};row.append(label,edit,del);list.append(row)})}
+function clearMemorySettings(){if(confirm("Очистить всю долговременную память? История чатов останется.")){accountStorage.removeItem(LONG_MEMORY_KEY);renderMemorySettings()}}
 function autoRemember(message){
  if(!memoryEnabled())return false;
  const fact=message.trim();
@@ -1345,7 +1416,7 @@ function autoRemember(message){
  if(!/^(меня зовут|мой любимый (цвет|фильм|жанр)|моя любимая (игра|книга)|я предпочитаю|мое хобби|моё хобби)\s+[^.!?]+[.!]?$/i.test(fact))return false;
  const a=readLongMemory();if(a.length>=100||a.includes(fact))return false;
  if(!confirm("Сохранить в долговременной памяти?\n"+fact))return false;
- localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify([...a,fact]));return true;
+ accountStorage.setItem(LONG_MEMORY_KEY,JSON.stringify([...a,fact]));return true;
 }
 async function readSearchResponse(response,panel){
  if(!response.headers.get("content-type")?.includes("application/x-ndjson"))return response.json();
@@ -1542,6 +1613,8 @@ setTimeout(()=>document.getElementById("launchSplash")?.remove(),1600);
  document.getElementById("content").addEventListener("scroll",hide,{passive:true});
  window.addEventListener("resize",hide);
 })();
+
+initAuth();
 </script>
 </body>
 </html>
