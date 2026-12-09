@@ -70,6 +70,22 @@ app.post("/api/sync",async(req,res)=>{
  }catch{return res.sendStatus(503)}
 });
 
+// Paid access is determined only by trusted app_metadata, never user_metadata or cloud preferences.
+async function subscription(req){
+ const token=req.get("Authorization");
+ if(!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(token||""))return null;
+ const response=await fetch(authBase+"/user",{headers:{apikey:authPublicKey,Authorization:token},signal:AbortSignal.timeout(15000),redirect:"error"});
+ if(response.status===401||response.status===403)return null;
+ if(!response.ok)throw Error("Account unavailable");
+ const user=await response.json(),meta=user.app_metadata||{};
+ const expiry=Date.parse(meta.subscription_expires_at||"");
+ const plan=["plus","extra"].includes(meta.subscription_plan)&&expiry>Date.now()?meta.subscription_plan:"free";
+ return {plan,expiresAt:plan==="free"?null:meta.subscription_expires_at};
+}
+app.get("/api/subscription",async(req,res)=>{
+ res.set("Cache-Control","no-store");
+ try{const state=await subscription(req);if(!state)return res.sendStatus(401);res.json(state)}catch{return res.sendStatus(503)}
+});
 const groq = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1"
@@ -128,6 +144,15 @@ app.post("/api/chat", async (req, res) => {
     }
 
     const photo=attachment?.kind==="image";
+    const requested=req.body.effort||"auto";
+    if(!["auto","instant","thinking","pro"].includes(requested))return res.status(400).json({error:"Неизвестный режим."});
+    if(requested==="thinking"||requested==="pro"){
+      const state=await subscription(req);
+      if(!state)return res.status(401).json({error:"Войди в аккаунт."});
+      if(state.plan==="free"||(requested==="pro"&&state.plan!=="extra"))return res.status(403).json({error:"Для этого режима нужна подписка."});
+      if(photo)return res.status(400).json({error:"Для фотографий выбери Auto или Instant."});
+    }
+    const effort=requested==="pro"?"high":requested==="thinking"?"medium":requested==="instant"?"low":(mode==="codex"||message.length>600?"medium":"low");
     if(attachment && (typeof attachment.name!=="string" || (photo ? typeof attachment.data!=="string" || attachment.data.length>5500000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(attachment.data) : attachment.kind!=="text" || typeof attachment.data!=="string" || attachment.data.length>50000)))return res.status(400).json({error:"Неподдерживаемый или слишком большой файл."});
     const safeHistory = Array.isArray(history)
       ? history.slice(-20).filter(item =>
@@ -178,7 +203,8 @@ app.post("/api/chat", async (req, res) => {
     const completion = await groq.chat.completions.create({
       model: photo ? "qwen/qwen3.8-27b" : "openai/gpt-oss-20b",
       messages,
-      max_completion_tokens: 2048
+      max_completion_tokens: requested==="pro"?8192:requested==="thinking"?4096:2048,
+      ...(photo?{}:{reasoning_effort:effort})
     });
 
     const result={
