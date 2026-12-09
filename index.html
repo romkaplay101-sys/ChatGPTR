@@ -825,6 +825,15 @@ html[data-app-theme=light] body .sidebar{background:linear-gradient(155deg,#faf9
 html[data-app-theme=light] body .sidebar .nav:hover,html[data-app-theme=light] body .sidebar .nav.active,html[data-app-theme=light] body .sidebar .history-item:hover{background:#71609a12!important}
 html[data-app-theme=light] body .sidebar .history-item.current-chat{background:#a78bfa30!important}
 html[data-app-theme=light] body .sidebar .profile{background:#ffffff99!important;border-color:#fff}
+</style><style id="thinkingMotion">
+.thinking-indicator{display:inline-flex;align-items:center;gap:11px;min-height:28px;color:var(--muted);font-size:.92em}
+.thinking-pulse{width:11px;height:11px;flex-shrink:0;border-radius:50%;background:#a995ed;box-shadow:0 0 10px #a995ed55;animation:thinkingPulse 1.65s ease-in-out infinite}
+.thinking-label{background:linear-gradient(105deg,var(--muted) 30%,var(--text) 50%,var(--muted) 70%);background-size:250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:thinkingShimmer 2.2s linear infinite}
+@keyframes thinkingPulse{0%,100%{transform:scale(.8);opacity:.65;box-shadow:0 0 5px #a995ed33}50%{transform:scale(1.13);opacity:1;box-shadow:0 0 15px #a995ed88}}
+@keyframes thinkingShimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+html[data-quiet-motion] .thinking-label{animation:none;color:var(--muted);-webkit-text-fill-color:currentColor}
+html[data-quiet-motion] .thinking-pulse{animation:none}
+@media(prefers-reduced-motion:reduce){.thinking-label{animation:none;color:var(--muted);-webkit-text-fill-color:currentColor}.thinking-pulse{animation:none}}
 </style></head>
 <body>
 <div id="launchSplash" aria-hidden="true"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt="" fetchpriority="high"></div>
@@ -1218,7 +1227,11 @@ const chat=document.getElementById("chat");chat.style.display="flex";
 input.value="";resizeInput(input);
 const displayMessage=message+(file?"\n📎 "+file.name:"");
 addMessage("user",displayMessage);
-const answer=addMessage("assistant","Думаю...");
+const answer=addMessage("assistant","");
+const waiting=document.createElement("span");waiting.className="thinking-indicator";waiting.setAttribute("role","status");
+const pulse=document.createElement("span");pulse.className="thinking-pulse";pulse.setAttribute("aria-hidden","true");
+const thinkingLabel=document.createElement("span");thinkingLabel.className="thinking-label";thinkingLabel.textContent="Думаю…";
+waiting.append(pulse,thinkingLabel);answer.append(waiting);
 const searching=document.getElementById("webSearch").classList.contains("selected");let panel=null;
 try{
 const attachment=await prepareAttachment(file);
