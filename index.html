@@ -1063,19 +1063,24 @@ return content;
 }
   
 async function streamText(element,text){
-  element.textContent="";
+  const content=document.getElementById("content");
+  if(getPrefs().motion===false||matchMedia("(prefers-reduced-motion: reduce)").matches){renderCodeBlocks(element,text);return}
   const chars=Array.from(text);
-  let output="";
-
-  for(let i=0;i<chars.length;i+=2){
-    output+=chars.slice(i,i+2).join("");
-    element.textContent=output;
-
-    const content=document.getElementById("content");
-    content.scrollTop=content.scrollHeight;
-
-    await new Promise(resolve=>setTimeout(resolve,12));
+  const step=Math.max(4,Math.ceil(chars.length/220));
+  for(let i=step;i<chars.length;i+=step){
+    const nearBottom=content.scrollHeight-content.scrollTop-content.clientHeight<100;
+    let partial=chars.slice(0,i).join("");
+    const fences=partial.match(/\x60{3}/g)||[];
+    if(fences.length%2===1){
+      const opening=partial.lastIndexOf("\x60\x60\x60");
+      if(partial.indexOf("\n",opening)!==-1)partial+="\n\x60\x60\x60";
+      else partial=partial.slice(0,opening);
+    }
+    renderCodeBlocks(element,partial);
+    if(nearBottom)content.scrollTop=content.scrollHeight;
+    await new Promise(resolve=>setTimeout(resolve,32));
   }
+  renderCodeBlocks(element,text);
 }
   function appendLinkedText(element,text){
  const pattern=/\[([^\]\n]+)\]\((https?:\/\/[^\s<>]+?)\)|https?:\/\/[^\s<>"\x60]+/gi;
@@ -1287,7 +1292,7 @@ if(panel&&panel.querySelector("details")&&reply)reply=reply.split(/\n\nИсто�
 if(!reply)throw new Error("Сервер не вернул текст ответа");
 }
 await streamText(answer,reply);
-requestAnimationFrame(()=>renderCodeBlocks(answer,reply));
+
 history.push({role:"user",content:displayMessage},{role:"assistant",content:reply});
 if(file&&selectedFile===file){clearAttachment()}
 saveMemory();
