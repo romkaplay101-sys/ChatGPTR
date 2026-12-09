@@ -14,6 +14,8 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
     @Published var level: CGFloat = 0
     @Published var muted = false
     private var silence: Task<Void, Never>?
+    private var speechDecay: Task<Void, Never>?
+    private var activeUtteranceID: ObjectIdentifier?
     private var lastSpeech = Date()
     var onTurn: (() -> Void)?
     private let engine = AVAudioEngine()
@@ -37,7 +39,7 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         defer { authorizing = false }
         let token = UUID()
         generation = token
-        if speaking { speaker.stopSpeaking(at: .immediate); speaking = false }
+        if speaking { stopSpeech() }
         let allowed = await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in
             SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) }
         }
@@ -67,10 +69,10 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
                 let count = Int(pcm.frameLength)
                 var power: Float = 0
                 for i in 0..<count { power += samples[i] * samples[i] }
-                let amplitude = CGFloat(min(1, sqrt(power / Float(count)) * 8))
+                let amplitude = CGFloat(min(1, max(0, (sqrt(power / Float(count)) - 0.012) * 8)))
                 Task { @MainActor in
                     guard let self, self.generation == token, self.listening else { return }
-                    self.level = self.level * 0.65 + amplitude * 0.35
+                    self.level += (amplitude - self.level) * (amplitude > self.level ? 0.32 : 0.12)
                     if amplitude > 0.12 { self.lastSpeech = Date() }
                 }
             }
@@ -134,8 +136,7 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         let prompt = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !prompt.isEmpty else { return }
         stopRecording()
-        speaker.stopSpeaking(at: .immediate)
-        speaking = false
+        stopSpeech()
         waiting = true
         status = "Думаю…"
         let token = UUID()
@@ -155,6 +156,7 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
                 reply = answer
                 transcript = ""
                 onReply(prompt, answer)
+                waiting = false
                 speak(answer)
             } catch {
                 if !closed, generation == token { muted = true; status = "Ошибка соединения. Нажми на микрофон." }
@@ -169,16 +171,53 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
             let utterance = AVSpeechUtterance(string: text)
             utterance.voice = AVSpeechSynthesisVoice(language: "ru-RU")
             utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+            activeUtteranceID = ObjectIdentifier(utterance)
             speaking = true
             status = "Отвечаю…"
             speaker.speak(utterance)
-        } catch { muted = true; status = "Ответ готов. Озвучивание недоступно." }
+        } catch { stopSpeech(); muted = true; status = "Ответ готов. Озвучивание недоступно." }
+    }
+
+    func stopSpeech() {
+        activeUtteranceID = nil
+        speechDecay?.cancel()
+        speechDecay = nil
+        speaking = false
+        level = 0
+        speaker.stopSpeaking(at: .immediate)
+    }
+
+    private func pulseSpeech(_ id: ObjectIdentifier, strength: CGFloat) {
+        guard !closed, speaking, activeUtteranceID == id else { return }
+        speechDecay?.cancel()
+        level = strength
+        speechDecay = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 160_000_000)
+            guard !Task.isCancelled, let self, self.activeUtteranceID == id else { return }
+            self.level = 0.05
+        }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
+        Task { @MainActor in pulseSpeech(id, strength: 0.6) }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString characterRange: NSRange, utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
+        let strength = CGFloat(min(0.9, 0.35 + Double(characterRange.length) * 0.06))
+        Task { @MainActor in pulseSpeech(id, strength: strength) }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
         Task { @MainActor in
-            guard !closed, speaking, !listening else { return }
+            guard !closed, speaking, activeUtteranceID == id else { return }
+            activeUtteranceID = nil
+            speechDecay?.cancel()
+            speechDecay = nil
             speaking = false
+            level = 0
             status = muted ? "Микрофон выключен" : "Слушаю…"
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             if !muted { await begin() }
@@ -221,9 +260,10 @@ struct VoiceScreen: View {
             }
             Spacer()
             BrandOrb(codex: mode == "codex")
-                .scaleEffect(1.7 + (reduceMotion ? 0 : session.level * 0.27))
+                .scaleEffect(1.7 * (1 + (reduceMotion ? 0 : session.level * 0.20)))
+                .shadow(color: .purple.opacity(reduceMotion ? 0.2 : 0.2 + Double(session.level) * 0.45), radius: 22 + (reduceMotion ? 0 : session.level * 30))
                 .padding(55)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: session.level)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: session.level)
             Text(session.status).font(.subheadline).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             if captions {
