@@ -790,8 +790,16 @@ html body #prompt{font-size:16px;box-sizing:border-box;line-height:22px;height:4
 .markdown-answer hr{border:0;border-top:1px solid #9995;margin:1em 0}
 .markdown-answer code{background:#8882;border-radius:5px;padding:.1em .3em;font-size:.9em}
 .md-table{overflow-x:auto;max-width:100%;margin:.8em 0}.md-table table{border-collapse:collapse;width:100%;font-size:.92em}.md-table td,.md-table th{padding:9px 12px;border-bottom:1px solid #9995;text-align:left}.md-table th{font-weight:650;background:#8881}
-</style><style>.brand-icon,.brand-orb{overflow:hidden;padding:0!important;background:transparent!important}.brand-icon img,.brand-orb img{display:block;width:100%;height:100%;object-fit:cover}.brand-orb{border-radius:26%;box-shadow:0 8px 36px #7854dd44}</style></head>
+</style><style>.brand-icon,.brand-orb{overflow:hidden;padding:0!important;background:transparent!important}.brand-icon img,.brand-orb img{display:block;width:100%;height:100%;object-fit:cover}.brand-orb{border-radius:26%;box-shadow:0 8px 36px #7854dd44}</style><style id="launchMotion">
+#launchSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at center,#20152f 0%,#090a12 65%);pointer-events:none;animation:launchExit 1.5s ease both}
+#launchSplash img{width:112px;height:112px;border-radius:26%;object-fit:cover;animation:launchLogo 1.5s cubic-bezier(.22,1,.36,1) both;box-shadow:0 0 42px #8557d94d}
+@keyframes launchLogo{0%{opacity:0;transform:scale(.76)}30%{opacity:1;transform:scale(1.04)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+@keyframes launchExit{0%,65%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+html[data-quiet-motion] #launchSplash{display:none}
+@media(prefers-reduced-motion:reduce){#launchSplash{display:none}}
+</style></head>
 <body>
+<div id="launchSplash" aria-hidden="true"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt="" fetchpriority="high"></div>
 <div class="app">
 <aside class="sidebar" id="sidebar">
 <div class="logo"><div class="logo-icon brand-icon"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt=""></div>ChatGPTR</div>
@@ -1257,6 +1265,9 @@ function resizeInput(el){
  el.style.height=height+"px";el.style.overflowY=height>=150?"auto":"hidden";
 }
 document.getElementById("prompt").addEventListener("focus",e=>resizeInput(e.target));
+
+// Remove the decorative startup overlay after its animation.
+setTimeout(()=>document.getElementById("launchSplash")?.remove(),1600);
 </script>
 </body>
 </html>
