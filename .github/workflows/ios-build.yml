@@ -17,6 +17,9 @@ jobs:
           sips -z 1024 1024 05850A86-2888-413E-AE24-B650D4009436.png --out iOS/ChatGPTR/Assets.xcassets/AppIcon.appiconset/AppIcon.png
           printf '%s\n' '{"info":{"author":"xcode","version":1}}' > iOS/ChatGPTR/Assets.xcassets/Contents.json
           printf '%s\n' '{"images":[{"filename":"AppIcon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > iOS/ChatGPTR/Assets.xcassets/AppIcon.appiconset/Contents.json
+          mkdir -p iOS/ChatGPTR/Assets.xcassets/BrandLogo.imageset
+          sips -z 512 512 05850A86-2888-413E-AE24-B650D4009436.png --out iOS/ChatGPTR/Assets.xcassets/BrandLogo.imageset/BrandLogo.png
+          printf '%s\n' '{"images":[{"filename":"BrandLogo.png","idiom":"universal"}],"info":{"author":"xcode","version":1}}' > iOS/ChatGPTR/Assets.xcassets/BrandLogo.imageset/Contents.json
       - name: Generate project
         working-directory: iOS
         run: xcodegen generate
