@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; worker-src blob: https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net; style-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"></head><body><script type="module">
+const origin="https://chatgptr.onrender.com";
+const base="https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/";
+let busy=false;
+window.addEventListener("message",async e=>{
+ if(e.source!==parent||e.origin!==origin||busy||e.data?.type!=="parse"||!(e.data.bytes instanceof ArrayBuffer)||e.data.bytes.byteLength>8*1024*1024)return;
+ busy=true;let loading=null,doc=null;
+ try{
+ const lib=await import(base+"pdf.mjs");
+ lib.GlobalWorkerOptions.workerSrc=base+"pdf.worker.mjs";
+ loading=lib.getDocument({data:new Uint8Array(e.data.bytes),isEvalSupported:false,useSystemFonts:false,disableFontFace:true,enableXfa:false,stopAtErrors:true});
+ doc=await loading.promise;
+ let parts=[],length=0,read=0;
+ for(let n=1;n<=Math.min(doc.numPages,50);n++){const page=await doc.getPage(n);const content=await page.getTextContent();const text=content.items.map(x=>typeof x.str==="string"?x.str+(x.hasEOL?"\n":" "):"").join("");page.cleanup();parts.push("Страница "+n+"\n"+text.slice(0,48000-length));length+=text.length;read=n;if(length>=48000)break}
+ if(!parts.join("").replace(/Страница \d+/g,"").trim())throw Error("PDF без текстового слоя. Для сканов требуется OCR.");
+ parent.postMessage({type:"result",text:parts.join("\n\n").slice(0,48000)+"\n[Извлечено страниц: "+read+" из "+doc.numPages+". Графика и таблицы могут быть неполными.]"},origin);
+ }catch(e){parent.postMessage({type:"error",message:e?.message==="PDF без текстового слоя. Для сканов требуется OCR."?e.message:"Не удалось извлечь текст PDF. Проверь файл и доступность модуля."},origin)}
+ finally{try{await loading?.destroy()}catch{}}
+});
+parent.postMessage({type:"ready"},origin);
+</script></body></html>
