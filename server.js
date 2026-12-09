@@ -40,6 +40,36 @@ app.post("/api/auth/:action",async(req,res)=>{
  }catch{return res.status(503).json({code:"auth_unavailable"})}
 });
 
+
+// Cloud state uses the user's JWT and database RLS; no service-role credential.
+app.post("/api/sync",async(req,res)=>{
+ res.set("Cache-Control","no-store");
+ if(req.get("Origin")&&req.get("Origin")!=="https://chatgptr.onrender.com")return res.sendStatus(403);
+ const token=req.get("Authorization");
+ if(!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(token||""))return res.sendStatus(401);
+ const {action,data,revision}=req.body||{};
+ if(!["read","write"].includes(action))return res.sendStatus(400);
+ const headers={apikey:authPublicKey,Authorization:token,"Content-Type":"application/json"};
+ const call=(url,opts={})=>fetch(url,{...opts,headers:{...headers,...opts.headers},signal:AbortSignal.timeout(15000),redirect:"error"});
+ const base="https://sfuydsoafeniwzanvsfw.supabase.co/rest/v1/user_data";
+ try{
+ const identity=await call(authBase+"/user");if(!identity.ok)return res.sendStatus(identity.status===401?401:503);
+ const user=await identity.json();if(!/^[a-f0-9-]{36}$/i.test(user.id||""))return res.sendStatus(401);
+ const filter="?user_id=eq."+encodeURIComponent(user.id);
+ const get=async()=>{const r=await call(base+filter+"&select=data,updated_at");if(!r.ok)throw Error("Read failed");return (await r.json())[0]||null};
+ if(action==="read"){const row=await get();return res.json({data:row?.data||{},revision:row?.updated_at||null})}
+ if(!data||typeof data!=="object"||Array.isArray(data)||JSON.stringify(data).length>2000000||Object.keys(data).length>1000)return res.sendStatus(400);
+ for(const [k,v] of Object.entries(data)){if(!/^chatgptr_(?:prefs|projects_v1|long_memory_v1|memory_enabled|memory_(?:chat|codex)(?:_project_[a-z0-9]+)?(?:_chats_v1)?)$/.test(k)||typeof v!=="string")return res.sendStatus(400)}
+ if(revision!==null&&(typeof revision!=="string"||!Number.isFinite(Date.parse(revision))))return res.sendStatus(400);
+ const updated_at=new Date().toISOString();
+ const write=revision===null?await call(base,{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({user_id:user.id,data,updated_at})}):await call(base+filter+"&updated_at=eq."+encodeURIComponent(revision),{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({data,updated_at})});
+ if(write.status===409)return res.status(409).json({code:"conflict"});
+ if(!write.ok)return res.sendStatus(503);
+ const rows=await write.json();if(!rows.length)return res.status(409).json({code:"conflict"});
+ return res.json({revision:rows[0].updated_at});
+ }catch{return res.sendStatus(503)}
+});
+
 const groq = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1"
