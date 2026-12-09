@@ -834,6 +834,17 @@ html[data-app-theme=light] body .sidebar .profile{background:#ffffff99!important
 html[data-quiet-motion] .thinking-label{animation:none;color:var(--muted);-webkit-text-fill-color:currentColor}
 html[data-quiet-motion] .thinking-pulse{animation:none}
 @media(prefers-reduced-motion:reduce){.thinking-label{animation:none;color:var(--muted);-webkit-text-fill-color:currentColor}.thinking-pulse{animation:none}}
+</style><style id="livingOrb">
+.hero .orb{isolation:isolate;animation:livingOrbFloat 5s ease-in-out infinite;background:radial-gradient(circle at 30% 23%,#e0caff 0%,#a68bff 13%,#7056d5 38%,#29204d 68%,#10101b 100%);box-shadow:inset 0 2px 8px #ffffff38,0 0 35px #8063ed55,0 0 90px #6d4bd633}
+.hero .orb:before{animation:livingOrbit 8s linear infinite}
+.hero .orb:after{inset:5px;border:0;background:radial-gradient(ellipse at 30% 18%,#ffffff66,transparent 45%);transform:none;pointer-events:none;animation:livingReflection 5s ease-in-out infinite;z-index:-1}
+.hero .orb>span{animation:livingSymbol 5s ease-in-out infinite}
+@keyframes livingOrbFloat{0%,100%{transform:translateY(0);box-shadow:inset 0 2px 8px #ffffff38,0 0 30px #8063ed55,0 0 65px #6d4bd633}50%{transform:translateY(-7px);box-shadow:inset 0 2px 12px #ffffff55,0 0 44px #8063ed77,0 0 85px #6d4bd644}}
+@keyframes livingOrbit{from{transform:rotate(-25deg) rotateX(65deg)}to{transform:rotate(335deg) rotateX(65deg)}}
+@keyframes livingReflection{0%,100%{opacity:.55;transform:rotate(-12deg)}50%{opacity:.9;transform:rotate(18deg)}}
+@keyframes livingSymbol{0%,100%{opacity:.88}50%{opacity:1}}
+html[data-quiet-motion] .hero .orb,html[data-quiet-motion] .hero .orb:before,html[data-quiet-motion] .hero .orb:after,html[data-quiet-motion] .hero .orb>span{animation:none!important}
+@media(prefers-reduced-motion:reduce){.hero .orb,.hero .orb:before,.hero .orb:after,.hero .orb>span{animation:none!important}}
 </style></head>
 <body>
 <div id="launchSplash" aria-hidden="true"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt="" fetchpriority="high"></div>
