@@ -54,6 +54,8 @@ app.post("/api/chat", async (req, res) => {
 
     let sources=[], searchFailed=false;
     if(search===true){try{sources=await searchWeb(message)}catch(e){searchFailed=true}}
+    const streaming=search===true && req.body.searchProgress===true;
+    if(streaming){res.setHeader("Content-Type","application/x-ndjson; charset=utf-8");res.setHeader("Cache-Control","no-cache");res.write(JSON.stringify({type:"sources",sources:sources.map(({title,url})=>({title,url})),searchFailed})+"\n");}
     const messages = [
       {
         role: "system",
@@ -94,12 +96,14 @@ app.post("/api/chat", async (req, res) => {
       max_completion_tokens: 2048
     });
 
-    res.json({
+    const result={
       reply: (completion.choices[0].message.content || "Не удалось сформировать ответ.") + (search===true ? (sources.length ? "\n\nИсточники поиска (Википедия):\n"+sources.map(p=>p.title+": "+p.url).join("\n") : "\n\n"+(searchFailed?"Поиск недоступен.":"Подходящие статьи не найдены.")) : "")
-    });
+    };
+    if(streaming)res.end(JSON.stringify({type:"reply",...result})+"\n");else res.json(result);
 
   } catch (error) {
     console.error("ChatGPTR Groq error:", error);
+    if(res.headersSent){res.end(JSON.stringify({type:"error",error:"Не удалось получить ответ от ИИ."})+"\n");return;}
     res.status(500).json({
       error: "Не удалось получить ответ от ИИ."
     });
