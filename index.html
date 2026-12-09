@@ -665,8 +665,11 @@ button:active {
 .answerLink{color:#a5b4fc;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:break-word}html[data-app-theme=light] .answerLink{color:#4338ca}
 
 .attachAnchor{position:relative}
-#attachMenu{position:absolute;bottom:calc(100% + 14px);left:0;width:230px;padding:8px;border-radius:26px;background:rgba(38,38,43,.94);color:white;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.13);box-shadow:0 12px 40px #0005;z-index:100;animation:attachIn .2s ease-out}
-#attachMenu[hidden]{display:none}
+#attachMenu{position:absolute;bottom:calc(100% + 14px);left:0;width:230px;padding:8px;border-radius:26px;background:rgba(38,38,43,.94);color:white;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.13);box-shadow:0 12px 40px #0005;z-index:100;transform-origin:20px bottom;opacity:1;transform:translateY(0) scale(1);transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .26s ease,visibility .32s}
+#attachMenu[hidden]{display:block;visibility:hidden;pointer-events:none;opacity:0;transform:translateY(22px) scale(.08)}
+#attachToggle{transition:transform .32s cubic-bezier(.22,1,.36,1)}
+#attachToggle[aria-expanded="true"]{transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){#attachMenu,#attachToggle{transition:none}}
 #attachMenu button{display:flex;align-items:center;gap:14px;width:100%;padding:10px;border:0;background:transparent;color:inherit;font:inherit;font-size:17px;text-align:left;border-radius:18px;cursor:pointer}
 #attachMenu button:hover{background:#ffffff15}
 #attachMenu button span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff12}
