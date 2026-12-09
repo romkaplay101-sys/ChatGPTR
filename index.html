@@ -964,7 +964,7 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 .planCard p{font-size:14px}
 .planCard button{width:100%;opacity:.75}
 .planCard:last-of-type{border-color:#9474df}
-</style></head>
+</style><style id="headerPlanStyle">.top-left{min-width:0}.topbar #modeButton{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style></head>
 <body>
 <div id="launchSplash" aria-hidden="true"><div class="hero"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div></div></div>
 <section id="authGate" aria-label="Авторизация"><div class="authPanel"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div><h1>ChatGPTR</h1><p>Твой персональный ИИ-помощник</p><h2 id="authHeading">Войти</h2><form onsubmit="event.preventDefault();submitAuth()"><label id="authEmailWrap">Электронная почта<input type="email" id="authEmail" autocomplete="email" required></label><label id="authPasswordWrap">Пароль<span class="authPasswordField"><input type="password" id="authPassword" autocomplete="current-password" maxlength="128" required><button type="button" id="authPasswordToggle" aria-label="Показать пароль" aria-pressed="false" onclick="toggleAuthPassword()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eyeSlash" d="M3 3l18 18"/></svg></button></span></label><button id="authSubmit" type="submit" disabled>Войти</button><button type="button" id="authToggle" onclick="authView(authMode==='login'?'signup':'login')">Создать аккаунт</button><button type="button" id="authForgot" onclick="authView('reset')">Забыл пароль?</button></form><button type="button" id="authRetry" hidden onclick="location.reload()">Повторить подключение</button><p id="authNotice" role="status" aria-live="polite">Подключение…</p></div></section><div class="app" inert>
@@ -987,7 +987,7 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 <header class="topbar">
 <div class="top-left">
 <button class="small-btn mobile-menu" onclick="toggleMenu()">☰</button>
-<button class="model" id="modeButton" onclick="toggleModeMenu()">✦ ChatGPTR ▾</button>
+<button class="model" id="modeButton" onclick="toggleModeMenu()">✦ ChatGPTR … ▾</button>
 <div class="mode-menu" id="modeMenu">
 <button class="mode-option active" onclick="window.switchMode('chat')">✦ ChatGPTR</button>
 <button class="mode-option" onclick="window.switchMode('codex')">⌘ CodexR</button><button class="mode-option" onclick="openEfforts()">◈ Режим мышления</button>
@@ -1180,7 +1180,9 @@ const planNames={free:"Free",plus:"Plus",extra:"Extra"};
 const effortNames={auto:"Auto",instant:"Instant",thinking:"Thinking",pro:"Pro"};
 function allowedEffort(e){return e==="auto"||e==="instant"||(planVerified&&(e==="thinking"&&["plus","extra"].includes(currentPlan)||e==="pro"&&currentPlan==="extra"))}
 function selectedEffort(){const e=getPrefs().effort||"auto";return allowedEffort(e)?e:"auto"}
+function updateHeaderPlan(){const button=document.getElementById("modeButton");if(!button)return;const mode=window.currentMode||"chat",project=readProjects().find(p=>p.id===activeProject);button.textContent=(mode==="codex"?"⌘ CodexR":"✦ ChatGPTR")+" "+(planVerified?planNames[currentPlan]:"…")+(project?" · "+project.name.slice(0,12):"")+" ▾";button.title=project?project.name:"Выбор режима";}
 function renderPlan(){
+ updateHeaderPlan();
  const el=document.getElementById("planLabel");if(el)el.textContent="ChatGPTR "+planNames[currentPlan];
  const status=document.getElementById("subscriptionStatus");if(status)status.textContent=planVerified?"Твой тариф: "+planNames[currentPlan]+(planExpires?" · до "+new Date(planExpires).toLocaleDateString("ru-RU"):""):"Тариф не проверен. Доступны бесплатные режимы.";
  const reason=document.getElementById("reason");if(reason)reason.textContent="◈ "+effortNames[selectedEffort()]+" ▾";
@@ -1520,7 +1522,7 @@ function updateWorkspace(){
  const mode=window.currentMode||"chat";
  for(const [id,on] of [["navChat",!project&&mode==="chat"],["navCodex",!project&&mode==="codex"],["navProjects",!!project]]){const el=document.getElementById(id);el.classList.toggle("active",on);el.setAttribute("aria-current",on?"page":"false")}
  document.getElementById("historyLabel").textContent=project?("ПРОЕКТ: "+project.name):"НЕДАВНИЕ";
- document.getElementById("modeButton").textContent=(mode==="codex"?"⌘ CodexR":"✦ ChatGPTR")+(project?" · "+project.name.slice(0,24):"")+" ▾";
+ updateHeaderPlan();
 }
 function leaveProject(mode){if(busy)return;activeProject=null;window.switchMode(mode)}
 function enterProject(id,mode){if(busy||!readProjects().some(p=>p.id===id))return;activeProject=id;document.getElementById("projectsDialog").close();window.switchMode(mode)}
