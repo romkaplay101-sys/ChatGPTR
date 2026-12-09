@@ -760,6 +760,7 @@ html[data-app-theme=light] body{--bg:#f5f5f7;--panel:#fff;--panel2:#e8e8ed;--tex
 <div class="tools">
 <button class="tool-btn" onclick="document.getElementById('file').click()">＋</button>
 <input type="file" id="file" hidden onchange="attachFile(this)">
+<button class="tool-btn" id="webSearch" aria-pressed="false" onclick="this.classList.toggle('selected');this.setAttribute('aria-pressed',String(this.classList.contains('selected')))">◎ Поиск</button>
 <button class="tool-btn" id="reason" onclick="this.classList.toggle('selected')">◈ Reasoning</button>
 <button class="tool-btn" onclick="startVoice()">🎙</button>
 </div>
@@ -991,6 +992,7 @@ body:JSON.stringify({
     ? message
     : message,
   history:history.slice(-20),
+  search:document.getElementById("webSearch").classList.contains("selected"),
   memory:[...(memoryEnabled()?readLongMemory():[]),...(getPrefs().name?["Предпочитаемое обращение: "+getPrefs().name]:[]),...(getPrefs().style?["Предпочитаемый стиль ответов: "+getPrefs().style]:[])],
 mode:window.currentMode||"chat"
 })
