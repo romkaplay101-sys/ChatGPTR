@@ -25,7 +25,7 @@ struct ChatResponse: Decodable { let reply: String }
 
 @main
 struct ChatGPTRApp: App {
-    var body: some Scene { WindowGroup { ChatScreen() } }
+    var body: some Scene { WindowGroup { LaunchRoot() } }
 }
 
 struct ChatScreen: View {
@@ -331,5 +331,42 @@ struct ThinkingDot: View {
             .accessibilityLabel("Думаю")
             .onAppear { if !reduceMotion { withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) { pulsing = true } } }
             .onDisappear { pulsing = false }
+    }
+}
+
+
+struct LaunchRoot: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var showSplash = true
+    @State private var logoVisible = false
+    var body: some View {
+        ZStack {
+            ChatScreen()
+            if showSplash && !reduceMotion {
+                ZStack {
+                    RadialGradient(colors: [Color(red: 0.19, green: 0.12, blue: 0.30), Color(red: 0.035, green: 0.04, blue: 0.07)], center: .center, startRadius: 0, endRadius: 320)
+                        .ignoresSafeArea()
+                    Image("BrandLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 112, height: 112)
+                        .clipShape(RoundedRectangle(cornerRadius: 29))
+                        .shadow(color: .purple.opacity(0.45), radius: 32)
+                        .scaleEffect(logoVisible ? 1 : 0.76)
+                        .opacity(logoVisible ? 1 : 0)
+                }
+                .transition(.opacity)
+                .accessibilityHidden(true)
+                .zIndex(1)
+            }
+        }
+        .task {
+            guard showSplash else { return }
+            if reduceMotion { showSplash = false; return }
+            withAnimation(.easeOut(duration: 0.42)) { logoVisible = true }
+            try? await Task.sleep(nanoseconds: 950_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.4)) { showSplash = false }
+        }
     }
 }
