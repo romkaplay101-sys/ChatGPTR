@@ -667,6 +667,15 @@ button:active {
 #memoryDialog button{color:inherit;background:transparent;border:1px solid #8885;border-radius:10px;padding:9px;cursor:pointer}
 #memoryDialog .memrow{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #8884}
 #memoryDialog .memrow span{flex:1;overflow-wrap:anywhere}
+</style><style>
+#settingsDialog{width:min(92vw,520px);max-height:85dvh;overflow:auto;background:var(--panel,#202024);color:var(--text,#eee);border:1px solid #8885;border-radius:20px;padding:20px;animation:memoryIn .22s ease-out}
+#settingsDialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
+#settingsDialog button,#settingsDialog select,#settingsDialog input{font:inherit;color:inherit;background:var(--panel2,#333);border:1px solid #8885;border-radius:10px;padding:10px}
+#settingsDialog .settingRow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;text-align:left}
+#settingsDialog label{display:block;margin:16px 0}
+#settingsDialog input:not([type=checkbox]){width:100%;box-sizing:border-box}
+html[data-quiet-motion] *,html[data-quiet-motion] *::before,html[data-quiet-motion] *::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+html[data-app-theme=light] body{--bg:#f5f5f7;--panel:#fff;--panel2:#e8e8ed;--text:#202024;--muted:#666;color:var(--text);background:var(--bg)}
 </style></head>
 <body>
 <div class="app">
@@ -680,7 +689,7 @@ button:active {
 <div class="nav" role="button" tabindex="0" onclick="openMemorySettings()" onkeydown="if(event.key==='Enter')openMemorySettings()"><span>◉</span> Память</div>
 <div class="section-label">НЕДАВНИЕ</div>
 <div class="history" id="history"></div>
-<div class="nav" role="button" tabindex="0" onclick="openMemorySettings()" onkeydown="if(event.key==='Enter')openMemorySettings()"><span>⚙</span> Настройки</div>
+<div class="nav" role="button" tabindex="0" onclick="openSettings()" onkeydown="if(event.key==='Enter')openSettings()"><span>⚙</span> Настройки</div>
 <div class="nav"><span>?</span> Помощь и обновления</div>
 <div class="profile"><div class="avatar">U</div><div><b>Мой профиль</b><div style="color:var(--muted);font-size:11px">ChatGPTR</div></div></div>
 </aside>
@@ -762,7 +771,7 @@ button:active {
 </div>
 </main>
 </div>
-<dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Общая память ChatGPTR и CodexR на этом устройстве.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
+<dialog id="settingsDialog"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button id="settingsBack" onclick="showSettings('home')" aria-label="Назад">‹</button><h2 id="settingsTitle">Настройки</h2><button onclick="document.getElementById('settingsDialog').close()" aria-label="Закрыть">✕</button></div><div id="settingsBody"></div></dialog><dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Общая память ChatGPTR и CodexR на этом устройстве.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
 const API_URL="https://chatgptr-api.onrender.com/api/chat";
 let history=[];
 let chats=[],activeChat=null;
@@ -928,6 +937,22 @@ function memoryCommand(message){
  if(match){if(!memoryEnabled())return "Память выключена. Включи её в настройках.";const fact=match[1].trim();if(fact.length>500)return "Сократи запись до 500 символов.";const a=readLongMemory();if(a.includes(fact))return "Это уже сохранено.";if(a.length>=100)return "Память заполнена (100 записей).";localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify([...a,fact]));return "Запомнил: "+fact}
  return null;
 }
+function getPrefs(){try{return JSON.parse(localStorage.getItem("chatgptr_prefs")||"{}")||{}}catch{return {}}}
+function setPref(key,value){const p=getPrefs();p[key]=value;localStorage.setItem("chatgptr_prefs",JSON.stringify(p));applyPrefs()}
+function applyPrefs(){const p=getPrefs();document.documentElement.dataset.appTheme=p.theme||"dark";document.documentElement.toggleAttribute("data-quiet-motion",p.motion===false);document.getElementById("chat").style.fontSize=(p.font||16)+"px"}
+function toggleTheme(){setPref("theme",getPrefs().theme==="light"?"dark":"light")}
+function openSettings(){document.getElementById("sidebar").classList.remove("open");showSettings("home");document.getElementById("settingsDialog").showModal()}
+function showSettings(section){const body=document.getElementById("settingsBody");const p=getPrefs();const titles={home:"Настройки",general:"Общие",appearance:"Оформление",personal:"Персонализация",data:"Управление данными",about:"О приложении"};document.getElementById("settingsTitle").textContent=titles[section];document.getElementById("settingsBack").hidden=section==="home";body.replaceChildren();
+function button(label,fn){const b=document.createElement("button");b.className="settingRow";b.textContent=label;b.onclick=fn;body.append(b)}
+function note(t){const el=document.createElement("p");el.textContent=t;body.append(el)}
+function choice(label,key,options,def){const l=document.createElement("label");l.textContent=label+" ";const select=document.createElement("select");for(const [v,t] of options){const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o)}select.value=p[key]??def;select.onchange=()=>setPref(key,select.value);l.append(select);body.append(l)}
+if(section==="home"){for(const [key,label] of [["general","⚙ Общие"],["appearance","◐ Оформление"],["personal","◉ Персонализация"],["memory","✦ Память"],["data","▣ Управление данными"],["about","ⓘ О приложении"]])button(label+" ›",()=>{if(key==="memory"){document.getElementById("settingsDialog").close();openMemorySettings()}else showSettings(key)})}
+if(section==="general"){note("Язык интерфейса: русский. Другие языки пока не поддерживаются.");note("Настройки сохраняются на этом устройстве.")}
+if(section==="appearance"){choice("Тема","theme",[["dark","Тёмная"],["light","Светлая"]],"dark");choice("Размер текста чата","font",[["14","Маленький"],["16","Обычный"],["19","Большой"]],"16");const l=document.createElement("label");const c=document.createElement("input");c.type="checkbox";c.checked=p.motion!==false;c.onchange=()=>setPref("motion",c.checked);l.append(c," Анимации");body.append(l)}
+if(section==="personal"){const l=document.createElement("label");l.textContent="Как к тебе обращаться";const i=document.createElement("input");i.value=p.name||"";i.maxLength=80;i.onchange=()=>setPref("name",i.value.trim());l.append(i);body.append(l);choice("Стиль ответов","style",[["","Обычный"],["Кратко","Краткий"],["Подробно","Подробный"]],"");note("Имя и стиль передаются ИИ при запросе.")}
+if(section==="data"){button("Экспортировать историю",()=>{const data={};for(const mode of ["chat","codex"]){const key="chatgptr_memory_"+mode;data[mode]=JSON.parse(localStorage.getItem(key+"_chats_v1")||"null")||JSON.parse(localStorage.getItem(key)||"[]")}const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="chatgptr-history.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});button("Удалить всю историю",()=>{if(busy){alert("Дождись ответа ИИ.");return}if(!confirm("Удалить все чаты ChatGPTR и CodexR? Это необратимо. Память останется."))return;for(const mode of ["chat","codex"]){const key="chatgptr_memory_"+mode;localStorage.removeItem(key);localStorage.removeItem(key+"_chats_v1")}restoreMemory();note("История удалена.")})}
+if(section==="about"){note("ChatGPTR / CodexR");note("Обновление: 9 декабря 2026");note("ИИ может ошибаться. Проверяй важную информацию.")}
+}
 function memoryEnabled(){return localStorage.getItem("chatgptr_memory_enabled")!=="false"}
 function setMemoryEnabled(value){localStorage.setItem("chatgptr_memory_enabled",String(value));renderMemorySettings()}
 function openMemorySettings(){document.getElementById("sidebar").classList.remove("open");renderMemorySettings();const d=document.getElementById("memoryDialog");if(!d.open)d.showModal()}
@@ -966,7 +991,7 @@ body:JSON.stringify({
     ? message
     : message,
   history:history.slice(-20),
-  memory:memoryEnabled()?readLongMemory():[],
+  memory:[...(memoryEnabled()?readLongMemory():[]),...(getPrefs().name?["Предпочитаемое обращение: "+getPrefs().name]:[]),...(getPrefs().style?["Предпочитаемый стиль ответов: "+getPrefs().style]:[])],
 mode:window.currentMode||"chat"
 })
 });
@@ -993,6 +1018,7 @@ const recognition=new Speech();recognition.lang="ru-RU";recognition.start();
 recognition.onresult=e=>{document.getElementById("prompt").value=e.results[0][0].transcript};
 }
 restoreMemory();
+applyPrefs();
 </script>
 </body>
 </html>
