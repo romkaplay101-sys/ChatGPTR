@@ -660,6 +660,7 @@ button:active {
 }
 .top-left{position:relative}
  .searchProgress{font-size:13px;margin:0 0 12px;color:var(--muted,#999);display:grid;gap:8px}.searchProgress a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;animation:searchAppear .35s ease both}.searchProgress .searchSpin{display:inline-block;animation:searchRotate 1s linear infinite;margin-right:8px}.searchProgress img{width:18px;height:18px;border-radius:4px}.searchProgress summary{cursor:pointer}.searchProgress details{display:grid;gap:8px}.searchProgress a{margin-top:7px}@keyframes searchRotate{to{transform:rotate(360deg)}}@keyframes searchAppear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.searchProgress{font-size:16px;gap:8px;margin:0 0 12px;color:var(--muted,#aaa)}.searchProgress .searchSpin{width:15px;height:15px;box-sizing:border-box;border-radius:50%;background:#8883;border:1px solid #8885;animation:searchPulse 1.4s ease-in-out infinite;vertical-align:middle;margin:0 10px 0 0}.searchProgress summary{list-style:none;display:flex;align-items:center;gap:8px}.searchProgress summary::-webkit-details-marker{display:none}.searchProgress summary::before{content:"";width:15px;height:15px;border-radius:50%;background:#8883;border:1px solid #8885;flex-shrink:0}.searchProgress details[open] summary::before{animation:searchPulse 1.4s ease-in-out infinite}.searchProgress a{font-size:13px}@keyframes searchPulse{0%,100%{opacity:.45;transform:scale(.88)}50%{opacity:1;transform:scale(1)}}
 </style>
 <style>
 #memoryDialog{width:min(92vw,520px);max-height:85dvh;overflow:auto;background:var(--panel,#202024);color:var(--text,#eee);border:1px solid #8885;border-radius:20px;padding:20px;box-shadow:0 20px 70px #0005;animation:memoryIn .22s ease-out}
@@ -975,10 +976,10 @@ async function readSearchResponse(response,panel){
  function handle(line){if(!line.trim())return;const event=JSON.parse(line);
  if(event.type==="sources"){
  panel.textContent="";
- const details=document.createElement("details");details.open=true;
- const summary=document.createElement("summary");summary.textContent=event.searchFailed?"Поиск недоступен":event.sources.length?"Найдено источников: "+event.sources.length:"Источники не найдены";details.append(summary);
+ const details=document.createElement("details");details.open=false;
+ const summary=document.createElement("summary");summary.textContent=event.searchFailed?"Поиск недоступен":event.sources.length?"Поиск на "+new Set(event.sources.map(s=>new URL(s.url).hostname)).size+" сайте":"Источники не найдены";details.append(summary);
  event.sources.forEach((source,i)=>{const a=document.createElement("a");const u=new URL(source.url);if(u.protocol!=="https:"||u.hostname!=="ru.wikipedia.org")return;a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.style.animationDelay=(i*100)+"ms";const img=document.createElement("img");img.src="https://ru.wikipedia.org/favicon.ico";img.alt="";a.append(img,document.createTextNode(source.title+" · "+u.hostname));details.append(a)});panel.append(details);
- const status=document.createElement("div");status.className="searchStatus";status.textContent="Формирую ответ…";panel.append(status);
+ 
  }else if(event.type==="reply")result=event;else if(event.type==="error")throw new Error(event.error);}
  while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const lines=buffer.split("\n");buffer=lines.pop();lines.forEach(handle)}buffer+=decoder.decode();if(buffer.trim())handle(buffer);if(!result)throw new Error("Ответ не получен");return result;
 }
@@ -999,7 +1000,7 @@ try{
 let reply=memoryCommand(message);
 if(reply===null){
 try{autoRemember(message)}catch(e){console.warn('Memory save failed',e)}
-if(searching){panel=document.createElement("div");panel.className="searchProgress";const spin=document.createElement("span");spin.className="searchSpin";spin.textContent="◌";panel.append(spin,document.createTextNode("Поиск в интернете… · Википедия"));answer.before(panel);answer.textContent="";}
+if(searching){panel=document.createElement("div");panel.className="searchProgress";const spin=document.createElement("span");spin.className="searchSpin";spin.textContent="";panel.append(spin,document.createTextNode("Поиск на 1 сайте…"));answer.before(panel);answer.textContent="";}
 const response=await fetch(API_URL,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -1017,6 +1018,7 @@ if(!response.ok)throw new Error("Ошибка сервера: "+response.status)
 const data=panel?await readSearchResponse(response,panel):await response.json();
 if(panel){panel.querySelector(".searchStatus")?.remove();const d=panel.querySelector("details");if(d)d.open=false;else panel.remove();}
 reply=data.reply||data.response||data.content||data.message;
+if(panel&&panel.querySelector("details")&&reply)reply=reply.split("\n\nИсточники поиска (Википедия):\n")[0];
 if(!reply)throw new Error("Сервер не вернул текст ответа");
 }
 await streamText(answer,reply);
