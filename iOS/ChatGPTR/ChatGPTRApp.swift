@@ -45,6 +45,8 @@ struct ChatScreen: View {
     @State private var failure: String?
     @State private var messages: [ChatMessage] = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @FocusState private var composerFocused: Bool
 
     var name: String { mode == "codex" ? "CodexR" : "ChatGPTR" }
     var body: some View {
@@ -53,11 +55,8 @@ struct ChatScreen: View {
                 ScrollView {
                     if messages.isEmpty {
                         VStack(spacing: 16) {
-                            Image(systemName: mode == "codex" ? "command" : "sparkle")
-                                .font(.system(size: 48)).foregroundStyle(.white)
-                                .frame(width: 100, height: 100)
-                                .background(.purple.gradient, in: Circle())
-                            Text("Добро пожаловать в " + name).font(.title2.bold())
+                            BrandOrb(codex: mode == "codex")
+                            Text("Добро пожаловать в " + name).font(.title2.bold()).multilineTextAlignment(.center)
                             Text("С чего начнём?").foregroundStyle(.secondary)
                         }.padding(.top, 70)
                     }
@@ -67,10 +66,11 @@ struct ChatScreen: View {
                                 if m.role == "user" { Spacer(minLength: 45) }
                                 VStack(alignment: .leading, spacing: 8) {
                                     if m.role == "assistant" {
-                                        if m.content.isEmpty { ProgressView().accessibilityLabel("Думаю") }
+                                        if m.content.isEmpty { ThinkingDot() }
                                         else {
                                             Text((try? AttributedString(markdown: m.content, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(m.content))
                                                 .textSelection(.enabled)
+                                                .font(.body).lineSpacing(5)
                                             if !busy {
                                                 Button { UIPasteboard.general.string = m.content } label: { Image(systemName: "doc.on.doc") }
                                                     .foregroundStyle(.secondary).accessibilityLabel("Копировать ответ")
@@ -78,7 +78,7 @@ struct ChatScreen: View {
                                         }
                                     } else {
                                         Text(m.content).textSelection(.enabled).padding(12)
-                                            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 22))
+                                            .background(Color.primary.opacity(0.075), in: RoundedRectangle(cornerRadius: 22))
                                     }
                                 }
                                 if m.role == "assistant" { Spacer(minLength: 0) }
@@ -87,6 +87,13 @@ struct ChatScreen: View {
                         Color.clear.frame(height: 1).id("bottom")
                     }.padding()
                 }
+                .background {
+                    ZStack {
+                        Color(uiColor: .systemBackground)
+                        RadialGradient(colors: [.purple.opacity(colorScheme == .dark ? 0.13 : 0.06), .clear], center: .topTrailing, startRadius: 0, endRadius: 480)
+                    }.ignoresSafeArea()
+                }
+                .scrollDismissesKeyboard(.interactively)
                 .onChange(of: messages.count) { _ in proxy.scrollTo("bottom", anchor: .bottom) }
                 .safeAreaInset(edge: .bottom) {
                     VStack {
@@ -107,10 +114,20 @@ struct ChatScreen: View {
                             }.disabled(busy || loadingPhoto).accessibilityLabel("Прикрепить фото")
                             TextField("Напиши сообщение…", text: $draft, axis: .vertical)
                                 .lineLimit(1...6)
+                                .focused($composerFocused)
+                                .padding(.vertical, 7)
                             Button { Task { await send() } } label: {
                                 Image(systemName: "arrow.up.circle.fill").font(.system(size: 34)).foregroundStyle(.purple)
                             }.disabled(busy || loadingPhoto || (draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && photoData == nil))
-                        }.padding(14).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26))
+                        }.padding(14)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 28))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 28)
+                                .strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .purple.opacity(composerFocused ? 0.45 : 0.12), .clear], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+                                .allowsHitTesting(false)
+                        }
+                        .shadow(color: .purple.opacity(composerFocused ? 0.16 : 0.06), radius: 16, y: 5)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: composerFocused)
                     }.padding(.horizontal).padding(.bottom, 8)
                 }
                 .toolbar {
@@ -273,5 +290,46 @@ struct ChatScreen: View {
             save()
             failure = "Не удалось получить ответ. Проверь подключение."
         }
+    }
+}
+
+
+struct BrandOrb: View {
+    let codex: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var floating = false
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [Color(red: 0.89, green: 0.80, blue: 1), Color(red: 0.48, green: 0.31, blue: 0.85), Color(red: 0.11, green: 0.07, blue: 0.24)], center: .topLeading, startRadius: 0, endRadius: 125))
+                .overlay(Circle().strokeBorder(.white.opacity(0.2), lineWidth: 1))
+            Ellipse().stroke(.purple.opacity(0.55), lineWidth: 1)
+                .frame(width: 126, height: 43).rotationEffect(.degrees(-28))
+            Image(systemName: codex ? "command" : "sparkle")
+                .font(.system(size: 48, weight: .medium))
+                .foregroundStyle(.white)
+                .shadow(color: .white.opacity(0.7), radius: 8)
+        }
+        .frame(width: 106, height: 106)
+        .shadow(color: .purple.opacity(floating ? 0.5 : 0.24), radius: 24)
+        .offset(y: floating ? -6 : 0)
+        .accessibilityHidden(true)
+        .onAppear { if !reduceMotion { withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) { floating = true } } }
+        .onDisappear { floating = false }
+    }
+}
+
+struct ThinkingDot: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulsing = false
+    var body: some View {
+        Circle().fill(Color.secondary)
+            .frame(width: 11, height: 11)
+            .scaleEffect(pulsing ? 1.15 : 0.8)
+            .opacity(pulsing ? 1 : 0.55)
+            .padding(.vertical, 9)
+            .accessibilityLabel("Думаю")
+            .onAppear { if !reduceMotion { withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) { pulsing = true } } }
+            .onDisappear { pulsing = false }
     }
 }
