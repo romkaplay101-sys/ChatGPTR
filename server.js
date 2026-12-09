@@ -121,7 +121,7 @@ app.post("/api/chat", async (req, res) => {
     ];
 
     const completion = await groq.chat.completions.create({
-      model: photo ? "meta-llama/llama-4-scout-17b-16e-instruct" : "openai/gpt-oss-20b",
+      model: photo ? "qwen/qwen3.8-27b" : "openai/gpt-oss-20b",
       messages,
       max_completion_tokens: 2048
     });
@@ -132,7 +132,7 @@ app.post("/api/chat", async (req, res) => {
     if(streaming)res.end(JSON.stringify({type:"reply",...result})+"\n");else res.json(result);
 
   } catch (error) {
-    console.error("ChatGPTR Groq error:", error);
+    console.error("ChatGPTR Groq error:", error.status, error.code);
     if(res.headersSent){res.end(JSON.stringify({type:"error",error:"Не удалось получить ответ от ИИ."})+"\n");return;}
     res.status(500).json({
       error: "Не удалось получить ответ от ИИ."
