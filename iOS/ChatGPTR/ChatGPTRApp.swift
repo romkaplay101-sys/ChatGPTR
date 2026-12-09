@@ -346,12 +346,7 @@ struct LaunchRoot: View {
                 ZStack {
                     RadialGradient(colors: [Color(red: 0.19, green: 0.12, blue: 0.30), Color(red: 0.035, green: 0.04, blue: 0.07)], center: .center, startRadius: 0, endRadius: 320)
                         .ignoresSafeArea()
-                    Image("BrandLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 112, height: 112)
-                        .clipShape(RoundedRectangle(cornerRadius: 29))
-                        .shadow(color: .purple.opacity(0.45), radius: 32)
+                    BrandOrb(codex: false)
                         .scaleEffect(logoVisible ? 1 : 0.76)
                         .opacity(logoVisible ? 1 : 0)
                 }
