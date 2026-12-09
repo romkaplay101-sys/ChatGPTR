@@ -744,6 +744,15 @@ html body #attachMenu,html body .mode-menu{background:rgba(29,29,41,.97)!importa
 html[data-app-theme=light] body #attachMenu,html[data-app-theme=light] body .mode-menu{background:rgba(244,244,251,.97)!important;border-color:#fff!important;box-shadow:inset 0 1px 0 #fff,0 12px 36px #30305025}
 @media(prefers-reduced-transparency:reduce){html body #attachMenu,html body .mode-menu{background:#1d1d29!important}html[data-app-theme=light] body #attachMenu,html[data-app-theme=light] body .mode-menu{background:#f4f4fb!important}}
 </style>
+<style>
+#sidebarDismiss{display:none}
+@media(max-width:700px){
+#sidebarDismiss{display:block;position:fixed;inset:0;z-index:4;background:rgba(0,0,0,.12);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s}
+#sidebar.open + #sidebarDismiss{opacity:1;visibility:visible;pointer-events:auto}
+html body #sidebar.open{z-index:110}
+#sidebar.open + #sidebarDismiss{z-index:109}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -761,6 +770,7 @@ html[data-app-theme=light] body #attachMenu,html[data-app-theme=light] body .mod
 <div class="nav"><span>?</span> Помощь и обновления</div>
 <div class="profile"><div class="avatar">U</div><div><b>Мой профиль</b><div style="color:var(--muted);font-size:11px">ChatGPTR</div></div></div>
 </aside>
+<div id="sidebarDismiss" aria-hidden="true" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
 <main class="main">
 <header class="topbar">
 <div class="top-left">
