@@ -35,6 +35,7 @@ struct ChatScreen: View {
     @AppStorage("nativeMemoryEnabled") private var memoryEnabled = true
     @AppStorage("nativeLongMemory") private var memoryData = Data()
     @State private var showMemory = false
+    @State private var showVoice = false
     @State private var newFact = ""
     @State private var confirmClearMemory = false
     @State private var selectedPhoto: PhotosPickerItem?
@@ -116,6 +117,9 @@ struct ChatScreen: View {
                                 .lineLimit(1...6)
                                 .focused($composerFocused)
                                 .padding(.vertical, 7)
+                            Button { composerFocused = false; showVoice = true } label: {
+                                Image(systemName: "waveform.circle.fill").font(.system(size: 30))
+                            }.disabled(busy || loadingPhoto).accessibilityLabel("Голосовой режим")
                             Button { Task { await send() } } label: {
                                 Image(systemName: "arrow.up.circle.fill").font(.system(size: 34)).foregroundStyle(.purple)
                             }.disabled(busy || loadingPhoto || (draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && photoData == nil))
@@ -149,6 +153,13 @@ struct ChatScreen: View {
             }
         }.onAppear { load() }
         .sheet(isPresented: $showMemory) { memoryScreen }
+        .fullScreenCover(isPresented: $showVoice) {
+            VoiceScreen(mode: mode, history: { messages }, memory: { memoryEnabled ? facts : [] }, onReply: { prompt, answer in
+                messages.append(ChatMessage(role: "user", content: prompt))
+                messages.append(ChatMessage(role: "assistant", content: answer))
+                save()
+            })
+        }
         .onChange(of: selectedPhoto) { _, item in
             photoData = nil
             guard let item else { loadingPhoto = false; return }
