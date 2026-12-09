@@ -660,7 +660,14 @@ button:active {
 }
 .top-left{position:relative}
 </style>
-</head>
+<style>
+#memoryDialog{width:min(92vw,520px);max-height:85dvh;overflow:auto;background:var(--panel,#202024);color:var(--text,#eee);border:1px solid #8885;border-radius:20px;padding:20px;box-shadow:0 20px 70px #0005;animation:memoryIn .22s ease-out}
+#memoryDialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
+@keyframes memoryIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+#memoryDialog button{color:inherit;background:transparent;border:1px solid #8885;border-radius:10px;padding:9px;cursor:pointer}
+#memoryDialog .memrow{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #8884}
+#memoryDialog .memrow span{flex:1;overflow-wrap:anywhere}
+</style></head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
@@ -670,10 +677,10 @@ button:active {
 <div class="nav active"><span>◈</span> Чат</div>
 <div class="nav"><span>⌘</span> Codex</div>
 <div class="nav"><span>▣</span> Проекты</div>
-<div class="nav"><span>◉</span> Память</div>
+<div class="nav" role="button" tabindex="0" onclick="openMemorySettings()" onkeydown="if(event.key==='Enter')openMemorySettings()"><span>◉</span> Память</div>
 <div class="section-label">НЕДАВНИЕ</div>
 <div class="history" id="history"></div>
-<div class="nav"><span>⚙</span> Настройки</div>
+<div class="nav" role="button" tabindex="0" onclick="openMemorySettings()" onkeydown="if(event.key==='Enter')openMemorySettings()"><span>⚙</span> Настройки</div>
 <div class="nav"><span>?</span> Помощь и обновления</div>
 <div class="profile"><div class="avatar">U</div><div><b>Мой профиль</b><div style="color:var(--muted);font-size:11px">ChatGPTR</div></div></div>
 </aside>
@@ -755,7 +762,7 @@ button:active {
 </div>
 </main>
 </div>
-<script>
+<dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Общая память ChatGPTR и CodexR на этом устройстве.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
 const API_URL="https://chatgptr-api.onrender.com/api/chat";
 let history=[];
 let chats=[],activeChat=null;
@@ -918,10 +925,16 @@ function memoryCommand(message){
  if(/^забудь (всё|все)[.!]?$/i.test(m)){if(!confirm("Очистить долговременную память? История чатов останется."))return "Очистка отменена.";localStorage.removeItem(LONG_MEMORY_KEY);return "Долговременная память очищена."}
  if(/^что ты обо мне помнишь[?!.]?$/i.test(m)){const a=readLongMemory();return a.length?"Я помню:\n"+a.map((x,i)=>(i+1)+". "+x).join("\n"):"В долговременной памяти пока ничего нет."}
  const match=m.match(/^запомни(?:,? что|:)?\s+([\s\S]+)$/i);
- if(match){const fact=match[1].trim();if(fact.length>500)return "Сократи запись до 500 символов.";const a=readLongMemory();if(a.includes(fact))return "Это уже сохранено.";if(a.length>=100)return "Память заполнена (100 записей).";localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify([...a,fact]));return "Запомнил: "+fact}
+ if(match){if(!memoryEnabled())return "Память выключена. Включи её в настройках.";const fact=match[1].trim();if(fact.length>500)return "Сократи запись до 500 символов.";const a=readLongMemory();if(a.includes(fact))return "Это уже сохранено.";if(a.length>=100)return "Память заполнена (100 записей).";localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify([...a,fact]));return "Запомнил: "+fact}
  return null;
 }
+function memoryEnabled(){return localStorage.getItem("chatgptr_memory_enabled")!=="false"}
+function setMemoryEnabled(value){localStorage.setItem("chatgptr_memory_enabled",String(value));renderMemorySettings()}
+function openMemorySettings(){document.getElementById("sidebar").classList.remove("open");renderMemorySettings();const d=document.getElementById("memoryDialog");if(!d.open)d.showModal()}
+function renderMemorySettings(){document.getElementById("memoryEnabled").checked=memoryEnabled();const list=document.getElementById("memoryEntries");list.replaceChildren();const a=readLongMemory();if(!a.length){list.textContent="Нет сохранённых сведений.";return}a.forEach((fact,i)=>{const row=document.createElement("div");row.className="memrow";const label=document.createElement("span");label.textContent=fact;const edit=document.createElement("button");edit.textContent="✎";edit.setAttribute("aria-label","Редактировать");edit.onclick=()=>{const v=prompt("Редактировать запись",fact);if(v===null||!v.trim()||v.trim().length>500)return;const entries=readLongMemory();entries[i]=v.trim();localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify(entries));renderMemorySettings()};const del=document.createElement("button");del.textContent="Удалить";del.onclick=()=>{if(!confirm("Удалить запись?"))return;const entries=readLongMemory();entries.splice(i,1);localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify(entries));renderMemorySettings()};row.append(label,edit,del);list.append(row)})}
+function clearMemorySettings(){if(confirm("Очистить всю долговременную память? История чатов останется.")){localStorage.removeItem(LONG_MEMORY_KEY);renderMemorySettings()}}
 function autoRemember(message){
+ if(!memoryEnabled())return false;
  const fact=message.trim();
  if(fact.length>200 || /[?\n]|парол|секрет|токен|паспорт|адрес|телефон|диагноз|болезн|религи|политик|карт[аыу]|ключ/i.test(fact))return false;
  if(!/^(меня зовут|мой любимый (цвет|фильм|жанр)|моя любимая (игра|книга)|я предпочитаю|мое хобби|моё хобби)\s+[^.!?]+[.!]?$/i.test(fact))return false;
@@ -953,7 +966,7 @@ body:JSON.stringify({
     ? message
     : message,
   history:history.slice(-20),
-  memory:readLongMemory(),
+  memory:memoryEnabled()?readLongMemory():[],
 mode:window.currentMode||"chat"
 })
 });
