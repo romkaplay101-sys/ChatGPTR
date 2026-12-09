@@ -861,6 +861,19 @@ html body #settingsDialog .settingsDanger{color:#ff8585!important}
 html[data-app-theme=light] body #settingsDialog,html[data-app-theme=light] body #memoryDialog{background:linear-gradient(145deg,#faf9ff,#ece9f5)!important;border-color:white}
 html[data-app-theme=light] body #settingsDialog .settingsDanger{color:#b82d42!important}
 @media(prefers-reduced-motion:reduce){#settingsBody>*{animation:none}}
+</style><style id="replyInterfaceV2">
+html body .message.assistant .msg-body{background:none!important;border:0!important;box-shadow:none!important;padding:0;width:100%;font-size:inherit;line-height:1.55}
+html body .message .msg-name,html body .message .msg-avatar{display:none!important}
+html body .message.user .msg-body{background:#292b38!important;border:0!important;box-shadow:none!important;border-radius:22px;padding:10px 15px}
+html[data-app-theme=light] body .message.user .msg-body{background:#e8e5f0!important}
+html body .message{font-size:inherit;line-height:1.55}
+.reply-fade{animation:replyReveal .18s ease-out both}
+@keyframes replyReveal{from{opacity:.18}to{opacity:1}}
+.answer-actions{display:flex;align-items:center;gap:4px;margin-top:8px;white-space:normal}
+.answer-actions button{display:grid;place-items:center;width:32px;height:32px;background:none;border:0;color:var(--muted);border-radius:8px;padding:6px;cursor:pointer}
+.answer-actions svg{width:18px;height:18px}
+.answer-actions button.chosen{color:#a995ed;background:#a995ed22}
+@media(prefers-reduced-motion:reduce){.reply-fade{animation:none}}
 </style></head>
 <body>
 <div id="launchSplash" aria-hidden="true"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt="" fetchpriority="high"></div>
@@ -987,7 +1000,7 @@ function renderConversation(){
   const chat=document.getElementById("chat");chat.innerHTML="";chat.style.display=history.length?"flex":"none";
   document.getElementById("welcome").style.display=!history.length&&window.currentMode!=="codex"?"block":"none";
   document.getElementById("codexWelcome").style.display=!history.length&&window.currentMode==="codex"?"block":"none";
-  for(const entry of history){const el=addMessage(entry.role,entry.content);if(entry.role==="assistant")renderCodeBlocks(el,entry.content)}
+  for(const entry of history){const el=addMessage(entry.role,entry.content);if(entry.role==="assistant"){renderCodeBlocks(el,entry.content);addAnswerActions(el,entry.content)}}
   renderHistory();
 }
 function restoreMemory(){
@@ -1062,6 +1075,16 @@ document.getElementById("content").scrollTop=document.getElementById("content").
 return content;
 }
   
+function addAnswerActions(element,text){
+ const bar=document.createElement("div");bar.className="answer-actions";
+ const make=(label,path,fn)=>{const b=document.createElement("button");b.type="button";b.title=label;b.setAttribute("aria-label",label);const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.6");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");const p=document.createElementNS(svg.namespaceURI,"path");p.setAttribute("d",path);svg.append(p);b.append(svg);b.onclick=()=>fn(b);bar.append(b);return b};
+ make("Копировать ответ","M8 8h12v12H8z M16 8V4H4v12h4",async b=>{try{await navigator.clipboard.writeText(text);b.classList.add("chosen");setTimeout(()=>b.classList.remove("chosen"),1000)}catch{alert("Не удалось скопировать")}});
+ const vote=b=>{const selected=b.classList.contains("chosen");bar.querySelectorAll("[aria-pressed]").forEach(x=>{x.classList.remove("chosen");x.setAttribute("aria-pressed","false")});if(!selected){b.classList.add("chosen");b.setAttribute("aria-pressed","true")}};
+ make("Хороший ответ","M7 10v10H3V10z M7 10l5-8 2 2-1 6h7l1 2-3 8H7",vote).setAttribute("aria-pressed","false");
+ make("Плохой ответ","M7 14V4H3v10z M7 14l5 8 2-2-1-6h7l1-2-3-8H7",vote).setAttribute("aria-pressed","false");
+ make("Повторить запрос","M20 7v5h-5 M20 12a8 8 0 1 0-2 6",()=>{if(busy)return;const items=[...document.querySelectorAll("#chat .message")];const idx=items.indexOf(element.closest(".message"));const prev=items.slice(0,idx).reverse().find(x=>x.classList.contains("user"));if(prev){const input=document.getElementById("prompt");input.value=prev.querySelector(".msg-body > div:last-child").textContent.split("\n📎 ")[0];resizeInput(input);input.focus()}});
+ element.after(bar);
+}
 async function streamText(element,text){
   const content=document.getElementById("content");
   if(getPrefs().motion===false||matchMedia("(prefers-reduced-motion: reduce)").matches){renderCodeBlocks(element,text);return}
@@ -1077,6 +1100,10 @@ async function streamText(element,text){
       else partial=partial.slice(0,opening);
     }
     renderCodeBlocks(element,partial);
+    const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);let nodes=[],node;
+    while(node=walker.nextNode()){if(!node.parentElement.closest("button,.code-header"))nodes.push(node)}
+    let remaining=step*3;
+    for(let j=nodes.length-1;j>=0&&remaining>0;j--){const n=nodes[j],count=Math.min(n.length,remaining);if(!count)continue;const tail=n.splitText(n.length-count);const span=document.createElement("span");span.className="reply-fade";tail.replaceWith(span);span.append(tail);remaining-=count}
     if(nearBottom)content.scrollTop=content.scrollHeight;
     await new Promise(resolve=>setTimeout(resolve,32));
   }
@@ -1263,7 +1290,7 @@ const answer=addMessage("assistant","");
 const waiting=document.createElement("span");waiting.className="thinking-indicator";waiting.setAttribute("role","status");
 const pulse=document.createElement("span");pulse.className="thinking-pulse";pulse.setAttribute("aria-hidden","true");
 const thinkingLabel=document.createElement("span");thinkingLabel.className="thinking-label";thinkingLabel.textContent="Думаю…";
-waiting.append(pulse,thinkingLabel);answer.append(waiting);
+waiting.append(pulse);waiting.setAttribute("aria-label","Думаю…");answer.append(waiting);
 const searching=document.getElementById("webSearch").classList.contains("selected");let panel=null;
 try{
 const attachment=await prepareAttachment(file);
@@ -1292,6 +1319,7 @@ if(panel&&panel.querySelector("details")&&reply)reply=reply.split(/\n\nИсто�
 if(!reply)throw new Error("Сервер не вернул текст ответа");
 }
 await streamText(answer,reply);
+addAnswerActions(answer,reply);
 
 history.push({role:"user",content:displayMessage},{role:"assistant",content:reply});
 if(file&&selectedFile===file){clearAttachment()}
