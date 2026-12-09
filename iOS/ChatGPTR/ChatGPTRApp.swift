@@ -1,4 +1,6 @@
 import UIKit
+import PhotosUI
+import ImageIO
 import SwiftUI
 import Foundation
 
@@ -7,11 +9,17 @@ struct ChatMessage: Codable, Identifiable {
     let role: String
     var content: String
 }
+struct PhotoAttachment: Encodable {
+    let kind = "image"
+    let name = "photo.jpg"
+    let data: String
+}
 struct ChatRequest: Encodable {
     let message: String
     let history: [ChatMessage]
     let mode: String
     let memory: [String]
+    let attachment: PhotoAttachment?
 }
 struct ChatResponse: Decodable { let reply: String }
 
@@ -29,6 +37,9 @@ struct ChatScreen: View {
     @State private var showMemory = false
     @State private var newFact = ""
     @State private var confirmClearMemory = false
+    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var photoData: Data?
+    @State private var loadingPhoto = false
     @State private var draft = ""
     @State private var busy = false
     @State private var failure: String?
@@ -80,12 +91,25 @@ struct ChatScreen: View {
                 .safeAreaInset(edge: .bottom) {
                     VStack {
                         if let failure { Text(failure).font(.footnote).foregroundStyle(.red) }
+                        if let data = photoData, let image = UIImage(data: data) {
+                            HStack {
+                                Image(uiImage: image).resizable().scaledToFit()
+                                    .frame(width: 76, height: 76).clipShape(RoundedRectangle(cornerRadius: 12))
+                                Button { selectedPhoto = nil; photoData = nil } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                }.accessibilityLabel("Удалить фото").disabled(busy)
+                                Spacer()
+                            }.padding(.horizontal)
+                        }
                         HStack(alignment: .bottom) {
+                            PhotosPicker(selection: $selectedPhoto, matching: .images) {
+                                Image(systemName: "plus.circle").font(.system(size: 26))
+                            }.disabled(busy || loadingPhoto).accessibilityLabel("Прикрепить фото")
                             TextField("Напиши сообщение…", text: $draft, axis: .vertical)
                                 .lineLimit(1...6)
                             Button { Task { await send() } } label: {
                                 Image(systemName: "arrow.up.circle.fill").font(.system(size: 34)).foregroundStyle(.purple)
-                            }.disabled(busy || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            }.disabled(busy || loadingPhoto || (draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && photoData == nil))
                         }.padding(14).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26))
                     }.padding(.horizontal).padding(.bottom, 8)
                 }
@@ -108,6 +132,32 @@ struct ChatScreen: View {
             }
         }.onAppear { load() }
         .sheet(isPresented: $showMemory) { memoryScreen }
+        .onChange(of: selectedPhoto) { _, item in
+            photoData = nil
+            guard let item else { loadingPhoto = false; return }
+            loadingPhoto = true
+            Task { await loadPhoto(item) }
+        }
+    }
+    @MainActor func loadPhoto(_ item: PhotosPickerItem) async {
+        defer { if selectedPhoto == item { loadingPhoto = false } }
+        do {
+            guard let raw = try await item.loadTransferable(type: Data.self),
+                  let source = CGImageSourceCreateWithData(raw as CFData, nil),
+                  let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                    kCGImageSourceCreateThumbnailFromImageAlways: true,
+                    kCGImageSourceCreateThumbnailWithTransform: true,
+                    kCGImageSourceThumbnailMaxPixelSize: 1600
+                  ] as CFDictionary),
+                  let jpeg = UIImage(cgImage: image).jpegData(compressionQuality: 0.8),
+                  jpeg.count <= 3_900_000 else { throw URLError(.cannotDecodeContentData) }
+            guard selectedPhoto == item else { return }
+            photoData = jpeg
+            failure = nil
+        } catch {
+            guard selectedPhoto == item else { return }
+            failure = "Не удалось загрузить фотографию."
+        }
     }
     var facts: [String] {
         (try? JSONDecoder().decode([String].self, from: memoryData)) ?? []
@@ -180,17 +230,20 @@ struct ChatScreen: View {
     }
     func switchMode(_ value: String) {
         guard !busy else { return }
-        save(); mode = value; load(); failure = nil
+        save(); mode = value; load(); failure = nil; selectedPhoto = nil; photoData = nil
     }
     @MainActor func send() async {
-        let prompt = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !busy, !prompt.isEmpty else { return }
+        let typed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let photo = photoData
+        guard !busy, !loadingPhoto, !typed.isEmpty || photo != nil else { return }
+        let prompt = typed.isEmpty ? "Проанализируй прикреплённую фотографию." : typed
+        let attachment = photo.map { PhotoAttachment(data: "data:image/jpeg;base64," + $0.base64EncodedString()) }
         let prior = Array(messages.suffix(20))
         busy = true; failure = nil; draft = ""
-        messages.append(ChatMessage(role: "user", content: prompt))
+        messages.append(ChatMessage(role: "user", content: prompt + (photo == nil ? "" : "\n📎 Фотография")))
         messages.append(ChatMessage(role: "assistant", content: ""))
         defer { busy = false }
-        if let localReply = memoryCommand(prompt) {
+        if photo == nil, let localReply = memoryCommand(prompt) {
             messages[messages.count - 1].content = localReply
             save()
             return
@@ -200,7 +253,7 @@ struct ChatScreen: View {
             request.httpMethod = "POST"
             request.timeoutInterval = 120
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONEncoder().encode(ChatRequest(message: prompt, history: prior, mode: mode, memory: memoryEnabled ? facts : []))
+            request.httpBody = try JSONEncoder().encode(ChatRequest(message: prompt, history: prior, mode: mode, memory: memoryEnabled ? facts : [], attachment: attachment))
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { throw URLError(.badServerResponse) }
             let reply = try JSONDecoder().decode(ChatResponse.self, from: data).reply
@@ -213,6 +266,7 @@ struct ChatScreen: View {
                 }
             }
             messages[messages.count - 1].content = reply
+            selectedPhoto = nil; photoData = nil
             save()
         } catch {
             messages.removeLast()
