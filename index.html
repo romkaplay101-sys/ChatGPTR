@@ -933,7 +933,7 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 #profileName{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidebar .profile{cursor:pointer}
 #historyLabel{overflow-wrap:anywhere}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script><style id="accountAuthStyle">
+</style><style id="accountAuthStyle">
 #authGate{position:fixed;inset:0;z-index:9000;overflow:auto;background:radial-gradient(ellipse at 50% 20%,#30204e,#10101b 58%);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
 #authGate[hidden],#authGate [hidden]{display:none!important}
 #authGate .authPanel{width:min(100%,390px);margin:auto;text-align:center;padding:26px 0}
@@ -957,7 +957,7 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 </style></head>
 <body>
 <div id="launchSplash" aria-hidden="true"><div class="hero"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div></div></div>
-<section id="authGate" aria-label="Авторизация"><div class="authPanel"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div><h1>ChatGPTR</h1><p>Твой персональный ИИ-помощник</p><h2 id="authHeading">Войти</h2><form onsubmit="event.preventDefault();submitAuth()"><label id="authEmailWrap">Электронная почта<input type="email" id="authEmail" autocomplete="email" required></label><label id="authPasswordWrap">Пароль<span class="authPasswordField"><input type="password" id="authPassword" autocomplete="current-password" maxlength="128" required><button type="button" id="authPasswordToggle" aria-label="Показать пароль" aria-pressed="false" onclick="toggleAuthPassword()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eyeSlash" d="M3 3l18 18"/></svg></button></span></label><button id="authSubmit" type="submit" disabled>Войти</button><button type="button" id="authToggle" onclick="authView(authMode==='login'?'signup':'login')">Создать аккаунт</button><button type="button" id="authForgot" onclick="authView('reset')">Забыл пароль?</button></form><p id="authNotice" role="status" aria-live="polite">Подключение…</p></div></section><div class="app" inert>
+<section id="authGate" aria-label="Авторизация"><div class="authPanel"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div><h1>ChatGPTR</h1><p>Твой персональный ИИ-помощник</p><h2 id="authHeading">Войти</h2><form onsubmit="event.preventDefault();submitAuth()"><label id="authEmailWrap">Электронная почта<input type="email" id="authEmail" autocomplete="email" required></label><label id="authPasswordWrap">Пароль<span class="authPasswordField"><input type="password" id="authPassword" autocomplete="current-password" maxlength="128" required><button type="button" id="authPasswordToggle" aria-label="Показать пароль" aria-pressed="false" onclick="toggleAuthPassword()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eyeSlash" d="M3 3l18 18"/></svg></button></span></label><button id="authSubmit" type="submit" disabled>Войти</button><button type="button" id="authToggle" onclick="authView(authMode==='login'?'signup':'login')">Создать аккаунт</button><button type="button" id="authForgot" onclick="authView('reset')">Забыл пароль?</button></form><button type="button" id="authRetry" hidden onclick="location.reload()">Повторить подключение</button><p id="authNotice" role="status" aria-live="polite">Подключение…</p></div></section><div class="app" inert>
 <aside class="sidebar" id="sidebar">
 <div class="logo"><div class="logo-icon brand-icon"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt=""></div>ChatGPTR</div>
 <button class="new-chat" onclick="newChat()">＋ Новый чат</button>
@@ -1056,7 +1056,11 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 
 const SUPABASE_URL="https://sfuydsoafeniwzanvsfw.supabase.co";
 const SUPABASE_KEY="sb_publishable_bwfnhC7fDGvfad7k_yKEEA_7J7d6p6e";
-const authClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let authClient=null;
+function authTimeout(p,ms=20000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error("Timeout"),{code:"network_timeout"})),ms)})]).finally(()=>clearTimeout(timer))}
+async function authFetch(input,options={}){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);const abort=()=>controller.abort();if(options.signal?.aborted)abort();else options.signal?.addEventListener("abort",abort,{once:true});try{return await fetch(input,{...options,signal:controller.signal})}finally{clearTimeout(timer);options.signal?.removeEventListener("abort",abort)}}
+async function loadAuthClient(){if(!window.supabase){for(const url of ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js","https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"]){try{await authTimeout(new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=url;script.onload=resolve;script.onerror=reject;document.head.append(script)}),8000);if(window.supabase)break}catch{}}}if(!window.supabase)throw Error("SDK unavailable");return window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:authFetch},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}
+
 let accountId=null,authMode="login",authReady=false,authPending=false,recovering=false;
 const accountStorage={
  getItem(k){return accountId?localStorage.getItem("cg_account_"+accountId+"_"+k):null},
@@ -1092,24 +1096,27 @@ async function submitAuth(){
  try{
  const redirectTo="https://chatgptr.onrender.com/";
  let result;
- if(authMode==="signup"){result=await authClient.auth.signUp({email,password,options:{emailRedirectTo:redirectTo}});}
- else if(authMode==="reset"){result=await authClient.auth.resetPasswordForEmail(email,{redirectTo});}
- else if(authMode==="change"){result=await authClient.auth.updateUser({password});}
- else result=await authClient.auth.signInWithPassword({email,password});
+ if(authMode==="signup"){result=await authTimeout(authClient.auth.signUp({email,password,options:{emailRedirectTo:redirectTo}}));}
+ else if(authMode==="reset"){result=await authTimeout(authClient.auth.resetPasswordForEmail(email,{redirectTo}));}
+ else if(authMode==="change"){result=await authTimeout(authClient.auth.updateUser({password}));}
+ else result=await authTimeout(authClient.auth.signInWithPassword({email,password}));
  if(result.error)throw result.error;
  if(authMode==="signup"&&!result.data.session){authView("login");authNotice("Если регистрация доступна, проверь письмо для подтверждения адреса.");}
  else if(authMode==="reset"){authView("login");authNotice("Если аккаунт существует, проверь письмо для восстановления пароля.");}
  else if(authMode==="change"){recovering=false;authView("login");const {data}=await authClient.auth.getSession();applyAccount(data.session);}
  else if(result.data?.session)applyAccount(result.data.session);
- }catch(e){const code=e?.code;authNotice(({invalid_credentials:"Неверная почта или пароль.",email_not_confirmed:"Сначала подтверди электронную почту.",over_email_send_rate_limit:"Слишком много писем. Попробуй позже.",weak_password:"Выбери более надёжный пароль.",signup_disabled:"Регистрация пока отключена."})[code]||"Не удалось выполнить запрос. Проверь данные и подключение.");}
+ }catch(e){const code=e?.code;authNotice(({network_timeout:"Сервер не ответил. Проверь интернет или VPN и попробуй снова.",invalid_credentials:"Неверная почта или пароль.",email_not_confirmed:"Сначала подтверди электронную почту.",over_email_send_rate_limit:"Слишком много писем. Попробуй позже.",weak_password:"Выбери более надёжный пароль.",signup_disabled:"Регистрация пока отключена."})[code]||"Не удалось выполнить запрос. Проверь данные и подключение.");}
  finally{authPending=false;document.getElementById("authSubmit").disabled=false;document.getElementById("authPassword").value="";}
 }
 async function signOutAccount(){if(busy){alert("Дождись завершения ответа.");return}if(!authClient)return;const {error}=await authClient.auth.signOut({scope:"local"});if(error){alert("Не удалось выйти. Попробуй снова.");return}recovering=false;authView("login");applyAccount(null);}
 async function initAuth(){
- showAuth();authView("login");
- if(!authClient){authNotice("Не удалось загрузить авторизацию. Обнови страницу.");return}
- authClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){recovering=true;authView("change");}if(event==="SIGNED_OUT"){recovering=false;authView("login");}setTimeout(()=>applyAccount(session),0);});
- try{const {data,error}=await authClient.auth.getSession();if(error)throw error;authReady=true;document.getElementById("authSubmit").disabled=false;applyAccount(data.session);}catch{authNotice("Не удалось подключиться к авторизации. Обнови страницу.");}
+ showAuth();authView("login");authNotice("Подключение к авторизации…");
+ try{
+ authClient=await loadAuthClient();
+ authClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){recovering=true;authView("change");}if(event==="SIGNED_OUT"){recovering=false;authView("login");}setTimeout(()=>{try{applyAccount(session)}catch(e){showAuth();authNotice("Не удалось открыть профиль. Обнови страницу.")}},0);});
+ const {data,error}=await authTimeout(authClient.auth.getSession());if(error)throw error;
+ authReady=true;document.getElementById("authSubmit").disabled=false;applyAccount(data.session);authNotice("");
+ }catch{authNotice("Не удалось подключиться к Supabase. Проверь интернет или VPN и обнови страницу.");document.getElementById("authRetry").hidden=false;}
 }
 
 const API_URL="https://chatgptr-api.onrender.com/api/chat";
