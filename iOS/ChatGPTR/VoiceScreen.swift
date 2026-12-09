@@ -12,6 +12,10 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
     @Published var speaking = false
     @Published var authorizing = false
     @Published var level: CGFloat = 0
+    @Published var muted = false
+    private var silence: Task<Void, Never>?
+    private var lastSpeech = Date()
+    var onTurn: (() -> Void)?
     private let engine = AVAudioEngine()
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "ru-RU"))
     private let speaker = AVSpeechSynthesizer()
@@ -28,7 +32,7 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
     }
 
     func begin() async {
-        guard !closed, !listening, !waiting, !authorizing else { return }
+        guard !closed, !muted, !listening, !waiting, !authorizing else { return }
         authorizing = true
         defer { authorizing = false }
         let token = UUID()
@@ -37,12 +41,12 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         let allowed = await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in
             SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) }
         }
-        guard !closed, generation == token else { return }
+        guard !closed, !muted, generation == token else { return }
         guard allowed else { status = "Разреши распознавание речи в настройках iPhone"; return }
         let microphone = await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in
             AVAudioApplication.requestRecordPermission { c.resume(returning: $0) }
         }
-        guard !closed, generation == token else { return }
+        guard !closed, !muted, generation == token else { return }
         guard microphone else { status = "Разреши доступ к микрофону"; return }
         guard let recognizer, recognizer.isAvailable else { status = "Распознавание речи недоступно"; return }
         do {
@@ -67,6 +71,7 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
                 Task { @MainActor in
                     guard let self, self.generation == token, self.listening else { return }
                     self.level = self.level * 0.65 + amplitude * 0.35
+                    if amplitude > 0.12 { self.lastSpeech = Date() }
                 }
             }
             tapInstalled = true
@@ -75,10 +80,11 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
                 let finished = result?.isFinal == true
                 Task { @MainActor in
                     guard let self, self.generation == token, self.listening else { return }
-                    if let text { self.transcript = text }
+                    if let text, text != self.transcript { self.transcript = text; self.lastSpeech = Date() }
                     if error != nil || finished {
                         self.stopRecording()
-                        self.status = self.transcript.isEmpty ? "Не удалось распознать речь. Попробуй снова." : "Проверь текст и отправь"
+                        if !self.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { self.onTurn?() }
+                        else { self.muted = true; self.status = "Нажми на микрофон, чтобы продолжить" }
                     }
                 }
             }
@@ -86,6 +92,17 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
             try engine.start()
             listening = true
             status = "Слушаю…"
+            lastSpeech = Date()
+            silence = Task { [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: 200_000_000)
+                    guard !Task.isCancelled, let self, self.listening, self.generation == token else { return }
+                    if !self.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && Date().timeIntervalSince(self.lastSpeech) > 1.5 {
+                        self.onTurn?()
+                        return
+                    }
+                }
+            }
         } catch {
             stopRecording()
             status = "Не удалось включить микрофон"
@@ -93,6 +110,7 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
     }
 
     func stopRecording() {
+        silence?.cancel(); silence = nil
         generation = UUID()
         listening = false
         level = 0
@@ -106,12 +124,13 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
     }
 
     func mute() {
+        muted = true
         stopRecording()
         status = "Микрофон выключен"
     }
 
     func submit(mode: String, history: [ChatMessage], memory: [String], onReply: @escaping (String, String) -> Void) {
-        guard !closed, !waiting, !authorizing else { return }
+        guard !closed, !muted, !waiting, !authorizing else { return }
         let prompt = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !prompt.isEmpty else { return }
         stopRecording()
@@ -138,7 +157,7 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
                 onReply(prompt, answer)
                 speak(answer)
             } catch {
-                if !closed, generation == token { status = "Не удалось получить ответ. Попробуй снова." }
+                if !closed, generation == token { muted = true; status = "Ошибка соединения. Нажми на микрофон." }
             }
         }
     }
@@ -153,20 +172,22 @@ final class VoiceSession: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
             speaking = true
             status = "Отвечаю…"
             speaker.speak(utterance)
-        } catch { status = "Ответ готов. Озвучивание недоступно." }
+        } catch { muted = true; status = "Ответ готов. Озвучивание недоступно." }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         Task { @MainActor in
             guard !closed, speaking, !listening else { return }
             speaking = false
-            status = "Нажми на микрофон"
+            status = muted ? "Микрофон выключен" : "Слушаю…"
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            if !muted { await begin() }
         }
     }
 
     func close() {
         closed = true
+        onTurn = nil
         stopRecording()
         network?.cancel()
         speaker.stopSpeaking(at: .immediate)
@@ -186,54 +207,65 @@ struct VoiceScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var session = VoiceSession()
 
+    @State private var captions = false
+
     var body: some View {
-        VStack(spacing: 22) {
-            Text(mode == "codex" ? "CodexR" : "ChatGPTR").font(.headline)
+        VStack(spacing: 20) {
+            HStack {
+                Text(mode == "codex" ? "CodexR" : "ChatGPTR").font(.headline)
+                Spacer()
+                Button { captions.toggle() } label: {
+                    Image(systemName: captions ? "captions.bubble.fill" : "captions.bubble")
+                        .font(.title2).frame(width: 44, height: 44)
+                }.accessibilityLabel("Субтитры")
+            }
             Spacer()
             BrandOrb(codex: mode == "codex")
-                .scaleEffect(1.35)
-                .padding(30)
-            HStack(spacing: 6) {
-                ForEach(0..<9) { index in
-                    Capsule().fill(.purple.opacity(0.75))
-                        .frame(width: 5, height: 8 + (session.listening ? (reduceMotion ? 0 : session.level * CGFloat(18 + (4 - abs(index - 4)) * 8)) : 0))
-                }
-            }.animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: session.level)
-            Text(session.status).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            ScrollView {
-                if !session.transcript.isEmpty { Text(session.transcript).font(.title3).textSelection(.enabled) }
-                if !session.reply.isEmpty { Text(session.reply).textSelection(.enabled).padding(.top, 8) }
-            }.frame(maxHeight: 180)
+                .scaleEffect(1.7 + (reduceMotion ? 0 : session.level * 0.27))
+                .padding(55)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: session.level)
+            Text(session.status).font(.subheadline).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            if captions {
+                ScrollView {
+                    if !session.transcript.isEmpty { Text(session.transcript).font(.title3) }
+                    if !session.reply.isEmpty { Text(session.reply).padding(.top, 8) }
+                }.frame(maxHeight: 160)
+            }
             Spacer()
-            HStack(spacing: 24) {
+            HStack {
                 Button {
-                    if session.listening { session.mute() }
-                    else { Task { await session.begin() } }
+                    if session.muted || (!session.listening && !session.speaking) {
+                        session.muted = false
+                        Task { await session.begin() }
+                    } else if session.speaking {
+                        Task { await session.begin() }
+                    } else { session.mute() }
                 } label: {
-                    Image(systemName: session.listening ? "mic.slash.fill" : "mic.fill")
-                        .font(.title2).frame(width: 58, height: 58)
+                    Image(systemName: session.muted ? "mic.slash.fill" : "mic.fill")
+                        .font(.title2).frame(width: 60, height: 60)
                         .background(.regularMaterial, in: Circle())
                 }.disabled(session.waiting || session.authorizing)
-                .accessibilityLabel(session.listening ? "Выключить микрофон" : "Включить микрофон")
-                Button {
-                    session.submit(mode: mode, history: history(), memory: memory(), onReply: onReply)
-                } label: {
-                    Image(systemName: "arrow.up").font(.title2).foregroundStyle(.white)
-                        .frame(width: 58, height: 58).background(.purple, in: Circle())
-                }.disabled(session.waiting || session.authorizing || session.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .accessibilityLabel("Отправить голосовой запрос")
+                .accessibilityLabel(session.speaking ? "Прервать ответ" : (session.muted ? "Включить микрофон" : "Микрофон"))
+                Spacer()
                 Button {
                     session.close(); dismiss()
                 } label: {
                     Image(systemName: "xmark").font(.title2).foregroundStyle(.white)
-                        .frame(width: 58, height: 58).background(.red, in: Circle())
+                        .frame(width: 60, height: 60).background(.red, in: Circle())
                 }.accessibilityLabel("Завершить разговор")
             }
-            Text("Речь распознаётся средствами iOS; текст отправляется серверу ИИ.").font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text("Распознанный текст отправляется серверу ИИ.").font(.caption2).foregroundStyle(.secondary)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemBackground))
+        .task {
+            session.onTurn = { [weak session] in
+                session?.submit(mode: mode, history: history(), memory: memory(), onReply: onReply)
+            }
+            await session.begin()
+        }
         .onDisappear { session.close() }
         .onChange(of: scenePhase) { _, phase in if phase == .background { session.close(); dismiss() } }
     }
