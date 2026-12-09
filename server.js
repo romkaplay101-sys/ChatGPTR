@@ -10,9 +10,34 @@ app.use(express.json({ limit: "10mb" }));
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "*");
   res.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.header("Access-Control-Allow-Headers", "Content-Type");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
+});
+
+
+// Fixed Supabase auth routes; no arbitrary proxy destinations or privileged keys.
+const authBase="https://sfuydsoafeniwzanvsfw.supabase.co/auth/v1";
+const authPublicKey="sb_publishable_bwfnhC7fDGvfad7k_yKEEA_7J7d6p6e";
+const authRoutes={login:["POST","/token?grant_type=password"],signup:["POST","/signup?redirect_to=https%3A%2F%2Fchatgptr.onrender.com%2F"],recover:["POST","/recover?redirect_to=https%3A%2F%2Fchatgptr.onrender.com%2F"],refresh:["POST","/token?grant_type=refresh_token"],user:["GET","/user"],password:["PUT","/user"],logout:["POST","/logout?scope=local"]};
+app.post("/api/auth/:action",async(req,res)=>{
+ res.set("Cache-Control","no-store");
+ const route=Object.prototype.hasOwnProperty.call(authRoutes,req.params.action)?authRoutes[req.params.action]:null;
+ if(!route)return res.sendStatus(404);
+ const origin=req.get("Origin");
+ if(origin&&origin!=="https://chatgptr.onrender.com")return res.status(403).json({code:"origin_denied"});
+ const body=req.body||{},action=req.params.action;
+ const fields=action==="login"||action==="signup"?["email","password"]:action==="recover"?["email"]:action==="refresh"?["refresh_token"]:action==="password"?["password"]:[];
+ const payload={};for(const k of fields){if(typeof body[k]!=="string"||!body[k]||body[k].length>(k==="refresh_token"?4096:320))return res.status(400).json({code:"invalid_input"});payload[k]=body[k]}
+ const token=req.get("Authorization");
+ if(["user","password","logout"].includes(action)&&!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(token||""))return res.status(401).json({code:"invalid_token"});
+ try{
+ const headers={"apikey":authPublicKey,"Content-Type":"application/json"};
+ if(["user","password","logout"].includes(action))headers.Authorization=token;
+ const upstream=await fetch(authBase+route[1],{method:route[0],headers,...(route[0]==="GET"?{}:{body:JSON.stringify(payload)}),signal:AbortSignal.timeout(15000),redirect:"error"});
+ const raw=await upstream.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{return res.status(502).json({code:"auth_unavailable"})}
+ return res.status(upstream.status).json(data);
+ }catch{return res.status(503).json({code:"auth_unavailable"})}
 });
 
 const groq = new OpenAI({
