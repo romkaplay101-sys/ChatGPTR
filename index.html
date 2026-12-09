@@ -947,10 +947,17 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 #authGate button:disabled{opacity:.5}
 #authGate #authForgot{border:0;background:none;color:#c5b3ff}
 #authNotice{font-size:14px;min-height:20px;line-height:1.5;color:#e3cfff}
+</style><style id="passwordVisibility">
+#authGate .authPasswordField{position:relative;display:block}
+#authGate .authPasswordField input{padding-right:56px}
+#authGate #authPasswordToggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;background:transparent;border:0;padding:10px;color:#c5b3ff;border-radius:12px}
+#authPasswordToggle svg{width:24px;height:24px}
+#authPasswordToggle .eyeSlash{display:none}
+#authPasswordToggle[aria-pressed=true] .eyeSlash{display:block}
 </style></head>
 <body>
 <div id="launchSplash" aria-hidden="true"><div class="hero"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div></div></div>
-<section id="authGate" aria-label="Авторизация"><div class="authPanel"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div><h1>ChatGPTR</h1><p>Твой персональный ИИ-помощник</p><h2 id="authHeading">Войти</h2><form onsubmit="event.preventDefault();submitAuth()"><label id="authEmailWrap">Электронная почта<input type="email" id="authEmail" autocomplete="email" required></label><label id="authPasswordWrap">Пароль<input type="password" id="authPassword" autocomplete="current-password" maxlength="128" required></label><button id="authSubmit" type="submit" disabled>Войти</button><button type="button" id="authToggle" onclick="authView(authMode==='login'?'signup':'login')">Создать аккаунт</button><button type="button" id="authForgot" onclick="authView('reset')">Забыл пароль?</button></form><p id="authNotice" role="status" aria-live="polite">Подключение…</p></div></section><div class="app" inert>
+<section id="authGate" aria-label="Авторизация"><div class="authPanel"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div><h1>ChatGPTR</h1><p>Твой персональный ИИ-помощник</p><h2 id="authHeading">Войти</h2><form onsubmit="event.preventDefault();submitAuth()"><label id="authEmailWrap">Электронная почта<input type="email" id="authEmail" autocomplete="email" required></label><label id="authPasswordWrap">Пароль<span class="authPasswordField"><input type="password" id="authPassword" autocomplete="current-password" maxlength="128" required><button type="button" id="authPasswordToggle" aria-label="Показать пароль" aria-pressed="false" onclick="toggleAuthPassword()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eyeSlash" d="M3 3l18 18"/></svg></button></span></label><button id="authSubmit" type="submit" disabled>Войти</button><button type="button" id="authToggle" onclick="authView(authMode==='login'?'signup':'login')">Создать аккаунт</button><button type="button" id="authForgot" onclick="authView('reset')">Забыл пароль?</button></form><p id="authNotice" role="status" aria-live="polite">Подключение…</p></div></section><div class="app" inert>
 <aside class="sidebar" id="sidebar">
 <div class="logo"><div class="logo-icon brand-icon"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt=""></div>ChatGPTR</div>
 <button class="new-chat" onclick="newChat()">＋ Новый чат</button>
@@ -1057,7 +1064,9 @@ const accountStorage={
  removeItem(k){if(accountId)localStorage.removeItem("cg_account_"+accountId+"_"+k)}
 };
 function authNotice(t){document.getElementById("authNotice").textContent=t;}
-function authView(mode){
+function setAuthPasswordVisible(visible){const field=document.getElementById("authPassword"),button=document.getElementById("authPasswordToggle");field.type=visible?"text":"password";button.setAttribute("aria-pressed",String(visible));button.setAttribute("aria-label",visible?"Скрыть пароль":"Показать пароль");}
+function toggleAuthPassword(){setAuthPasswordVisible(document.getElementById("authPassword").type==="password")}
+function authView(mode){setAuthPasswordVisible(false);
  authMode=mode;const reset=mode==="reset",change=mode==="change";
  document.getElementById("authHeading").textContent=({login:"Войти",signup:"Создать аккаунт",reset:"Восстановить пароль",change:"Новый пароль"})[mode];
  document.getElementById("authEmailWrap").hidden=change;
@@ -1079,7 +1088,7 @@ async function submitAuth(){
  if(!authReady||authPending||!authClient)return;
  const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
  if(authMode!=="reset"&&password.length<8&&authMode!=="login"){authNotice("Пароль должен содержать минимум 8 символов.");return}
- authPending=true;document.getElementById("authSubmit").disabled=true;authNotice("Подключение…");
+ setAuthPasswordVisible(false);authPending=true;document.getElementById("authSubmit").disabled=true;authNotice("Подключение…");
  try{
  const redirectTo="https://chatgptr.onrender.com/";
  let result;
