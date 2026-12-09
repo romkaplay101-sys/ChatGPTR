@@ -809,6 +809,22 @@ html[data-app-theme=light] body .composer{background:linear-gradient(145deg,#fff
 html[data-app-theme=light] body .composer:focus-within{border-color:#b9a7ef!important;box-shadow:inset 0 1px 1px #fff,0 0 0 2px #a88aff20,0 8px 28px #51456d22!important}
 html[data-app-theme=light] body .composer .tool-btn{background:linear-gradient(145deg,#fff9,#ddd5f240)!important}
 html[data-app-theme=light] body .composer .tool-btn.selected{background:#b4a1ff55!important}
+</style><style id="sidebarGlassV2">
+html body .sidebar{background:linear-gradient(155deg,#292638,#191925 52%,#211d30)!important;border-right:1px solid #ffffff24!important;box-shadow:inset -1px 0 0 #ffffff0d,12px 0 40px #0005;padding:18px 14px;gap:3px}
+html body .sidebar .logo{padding:5px 5px 12px;letter-spacing:-.4px}
+html body .sidebar .new-chat{border-radius:18px;background:linear-gradient(135deg,#9c86ef,#6e54bf);border:1px solid #c9b8ff55;color:white;box-shadow:inset 0 1px 0 #ffffff44,0 5px 16px #7754ca33;min-height:44px}
+html body .sidebar .section-label{font-size:10px;letter-spacing:1.1px;opacity:.85;margin-top:16px}
+html body .sidebar .nav{border-radius:15px;min-height:40px;padding:10px 12px;background:#ffffff06!important;border-color:transparent;box-shadow:none}
+html body .sidebar .nav:hover,html body .sidebar .nav.active{background:#ffffff10!important;border-color:#ffffff12}
+html body .sidebar .history-item{border-radius:13px;background:transparent!important;border-color:transparent;box-shadow:none;min-height:38px}
+html body .sidebar .history-item:hover{background:#ffffff0d!important}
+html body .sidebar .history-item.current-chat{background:#a78bfa22!important;border-color:#a78bfa44;box-shadow:inset 0 1px 0 #ffffff12}
+html body .sidebar .profile{border-radius:20px;background:linear-gradient(145deg,#ffffff13,#ffffff05)!important;border-color:#ffffff18;padding:12px}
+html body .sidebar .profile .avatar{background:linear-gradient(145deg,#a991fa,#6851b4);color:white;box-shadow:0 2px 8px #0003}
+html[data-app-theme=light] body .sidebar{background:linear-gradient(155deg,#faf9ff,#efedf6 60%,#e9e5f4)!important;border-right-color:#fff!important}
+html[data-app-theme=light] body .sidebar .nav:hover,html[data-app-theme=light] body .sidebar .nav.active,html[data-app-theme=light] body .sidebar .history-item:hover{background:#71609a12!important}
+html[data-app-theme=light] body .sidebar .history-item.current-chat{background:#a78bfa30!important}
+html[data-app-theme=light] body .sidebar .profile{background:#ffffff99!important;border-color:#fff}
 </style></head>
 <body>
 <div id="launchSplash" aria-hidden="true"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt="" fetchpriority="high"></div>
@@ -923,7 +939,7 @@ function saveMemory(){
 function renderHistory(){
   const list=document.getElementById("history");list.innerHTML="";
   for(const c of chats.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))){
-    const row=document.createElement("div");row.className="history-item";row.style.cssText="display:flex;align-items:center;gap:6px;"+(c.id===activeChat?"background:var(--panel2);color:white;":"");
+    const row=document.createElement("div");row.className="history-item"+(c.id===activeChat?" current-chat":"");row.style.cssText="display:flex;align-items:center;gap:6px;"+(c.id===activeChat?"background:var(--panel2);color:white;":"");
     const title=document.createElement("span");title.textContent=c.title;title.style.cssText="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis";row.append(title);
     row.onclick=()=>{if(busy)return;activeChat=c.id;history=c.messages.slice();persistChats();renderConversation();document.getElementById("sidebar").classList.remove("open")};
     const menu=document.createElement("button");menu.type="button";menu.textContent="⋯";menu.setAttribute("aria-label","Действия с чатом");menu.style.cssText="background:none;border:0;color:inherit;font-size:20px;cursor:pointer;padding:0 5px";
