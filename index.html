@@ -700,7 +700,21 @@ button:active {
 #settingsDialog input:not([type=checkbox]){width:100%;box-sizing:border-box}
 html[data-quiet-motion] *,html[data-quiet-motion] *::before,html[data-quiet-motion] *::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
 html[data-app-theme=light] body{--bg:#f5f5f7;--panel:#fff;--panel2:#e8e8ed;--text:#202024;--muted:#666;color:var(--text);background:var(--bg)}
-</style></head>
+</style><style id="liquidGlass">
+html{--glass:rgba(35,35,46,.57);--glass-pop:rgba(35,35,46,.82);--glass-edge:rgba(255,255,255,.16);--glass-shine:rgba(255,255,255,.11);--glass-shadow:rgba(0,0,0,.24);--glass-bg:radial-gradient(ellipse at 12% 10%,#302746 0%,transparent 55%),radial-gradient(ellipse at 95% 85%,#202e43 0%,transparent 55%),#101018}
+html[data-app-theme=light]{--glass:rgba(255,255,255,.57);--glass-pop:rgba(250,250,255,.84);--glass-edge:rgba(255,255,255,.85);--glass-shine:rgba(255,255,255,.75);--glass-shadow:rgba(54,48,90,.12);--glass-bg:radial-gradient(ellipse at 12% 10%,#e0d9fa 0%,transparent 55%),radial-gradient(ellipse at 95% 85%,#d5e8fa 0%,transparent 55%),#f4f4f8}
+body{background:var(--glass-bg)!important}
+.app,.main,.content,.composer-wrap{background:transparent!important}
+html body .topbar,html body .sidebar,html body .composer,html body .prompt-card,html body .message.user .msg-body,html body .model,html body .small-btn,html body .new-chat{background:var(--glass)!important;border-color:var(--glass-edge)!important;-webkit-backdrop-filter:blur(20px) saturate(155%);backdrop-filter:blur(20px) saturate(155%);box-shadow:inset 0 1px 0 var(--glass-shine),0 5px 20px var(--glass-shadow)}
+html body .composer{border-radius:28px}
+html body .model,html body .small-btn,html body .new-chat{border-radius:18px}
+html body .mode-menu,html body #attachMenu,html body #settingsDialog,html body #memoryDialog{background:var(--glass-pop)!important;border-color:var(--glass-edge)!important;-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);box-shadow:inset 0 1px 0 var(--glass-shine),0 14px 40px var(--glass-shadow)}
+html body .tool-btn{border-radius:18px}
+html body .send{box-shadow:inset 0 1px 1px #ffffff65,0 4px 14px #8063ed40}
+html body .code-block{background:var(--glass-pop);border-color:var(--glass-edge)}
+@media(prefers-reduced-transparency:reduce){html{--glass:#24242e;--glass-pop:#24242e}html[data-app-theme=light]{--glass:#f4f4f8;--glass-pop:#f4f4f8}}
+</style>
+</head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
