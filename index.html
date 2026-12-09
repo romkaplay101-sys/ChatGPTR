@@ -768,6 +768,16 @@ html body .attachPreview{animation:previewSpring .38s cubic-bezier(.2,.85,.25,1.
 html[data-quiet-motion] body .attachPreview{animation:none}
 @media(prefers-reduced-motion:reduce){html body .attachPreview{animation:none}}
 </style>
+<style id="keyboardMotionFix">
+@media(max-width:700px){
+html body .app{height:var(--visible-height,100dvh);transition:height .24s cubic-bezier(.22,1,.36,1)}
+html body .main{min-height:0}
+html body .content{min-height:0}
+html body .topbar,html body .composer-wrap{flex-shrink:0}
+html body .composer:focus-within{transform:none}
+html body #prompt{font-size:16px;box-sizing:border-box;line-height:22px;height:44px;min-height:44px;max-height:150px;transition:height .22s cubic-bezier(.22,1,.36,1)}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1116,7 +1126,7 @@ busy=true;document.getElementById("send").disabled=true;
 document.getElementById("welcome").style.display="none";
 document.getElementById("codexWelcome").style.display="none";
 const chat=document.getElementById("chat");chat.style.display="flex";
-input.value="";input.style.height="auto";
+input.value="";resizeInput(input);
 const displayMessage=message+(file?"\n📎 "+file.name:"");
 addMessage("user",displayMessage);
 const answer=addMessage("assistant","Думаю...");
@@ -1183,6 +1193,17 @@ applyPrefs();
  }
  viewport.addEventListener("resize",sync);window.addEventListener("orientationchange",sync);sync();
 })();
+
+function resizeInput(el){
+ const clone=el.cloneNode(false);
+ clone.removeAttribute("id");clone.removeAttribute("oninput");clone.removeAttribute("onkeydown");
+ const cs=getComputedStyle(el);
+ Object.assign(clone.style,{position:"fixed",visibility:"hidden",pointerEvents:"none",left:"0",top:"0",width:el.getBoundingClientRect().width+"px",height:"0px",minHeight:"0px",maxHeight:"none",padding:cs.padding,border:cs.border,boxSizing:cs.boxSizing,font:cs.font,lineHeight:cs.lineHeight,resize:"none",transition:"none",overflow:"hidden"});
+ clone.value=el.value;document.body.append(clone);
+ const height=Math.min(150,Math.max(44,clone.scrollHeight));clone.remove();
+ el.style.height=height+"px";el.style.overflowY=height>=150?"auto":"hidden";
+}
+document.getElementById("prompt").addEventListener("focus",e=>resizeInput(e.target));
 </script>
 </body>
 </html>
