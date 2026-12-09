@@ -878,9 +878,40 @@ html body .message{font-size:inherit;line-height:1.55}
 #askSelection{position:fixed;z-index:500;display:flex;align-items:center;gap:7px;max-width:calc(100vw - 24px);padding:10px 14px;border:1px solid var(--glass-edge);border-radius:16px;background:#302c40;color:#fff;box-shadow:0 6px 24px #0005;font:inherit;font-size:13px;white-space:nowrap;touch-action:manipulation}
 #askSelection[hidden]{display:none}
 html[data-app-theme=light] #askSelection{background:#fff;color:#252333}
+</style><style id="voiceFullScreen">
+#launchSplash .hero{animation:launchLogo 1.5s cubic-bezier(.22,1,.36,1) both;text-align:center}
+#launchSplash .orb{margin:0 auto}
+#voiceDialog{position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;border:0;padding:max(20px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:#0d0d13;color:#f5f3fa;overflow:auto}
+#voiceDialog[open]{display:flex;flex-direction:column;gap:12px}
+#voiceDialog::backdrop{background:#0d0d13}
+#voiceDialog header,#voiceDialog footer{display:flex;align-items:center;justify-content:space-between;flex:none}
+#voiceDialog header{font-size:17px;font-weight:600}
+#voiceDialog button{display:grid;place-items:center;border:0;color:inherit;background:#292831;border-radius:50%;width:58px;height:58px;cursor:pointer}
+#voiceDialog button svg{width:24px;height:24px}
+#voiceDialog #voiceCC{width:44px;height:44px;font-size:13px;font-weight:600}
+#voiceDialog #voiceCC[aria-pressed=true]{background:#7655c9;color:white}
+#voiceDialog #voiceEnd{background:#db3c50;color:white}
+#voiceDialog #voiceMic.muted{background:#b3a5cc;color:#211832}
+#voiceMic .mutedLine{display:none}#voiceMic.muted .mutedLine{display:block}
+#voiceCenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;min-height:230px}
+#voiceOrb{position:relative;width:min(48vw,220px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 23%,#e0caff,#a68bff 15%,#7056d5 40%,#29204d 70%,#10101b);box-shadow:0 0 45px #8063ed55,0 0 90px #6d4bd633;animation:voiceBreathe 4s ease-in-out infinite}
+#voiceOrb:after{content:"";position:absolute;inset:-12px;border:1px solid #b39aff88;border-radius:50%;transform:rotate(-28deg) scaleY(.35)}
+#voiceSymbol{font-size:76px;text-shadow:0 0 20px white}
+#voiceOrb[data-phase=listening]{animation-duration:2s}
+#voiceOrb[data-phase=speaking]{animation-duration:1s}
+#voiceOrb[data-phase=waiting]{animation-duration:3s}
+@keyframes voiceBreathe{0%,100%{transform:scale(.97)}50%{transform:scale(1.055);box-shadow:0 0 70px #9469ff66,0 0 100px #6d4bd644}}
+#voiceStatus{text-align:center;color:#a8a6b1;font-size:14px}
+#voiceCaption{white-space:pre-wrap;max-height:28dvh;overflow:auto;text-align:center;font-size:16px;line-height:1.55}
+#voiceCaption[hidden]{display:none}
+#voicePrivacy{font-size:11px;color:#a8a6b1;text-align:center;margin:8px 0}
+html[data-app-theme=light] #voiceDialog{background:#f8f6fc;color:#242133}
+html[data-app-theme=light] #voiceDialog button:not(#voiceEnd){background:#e8e3f0;color:#242133}
+html[data-app-theme=light] #voiceStatus,html[data-app-theme=light] #voicePrivacy{color:#696375}
+@media(prefers-reduced-motion:reduce){#voiceOrb{animation:none}}
 </style></head>
 <body>
-<div id="launchSplash" aria-hidden="true"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt="" fetchpriority="high"></div>
+<div id="launchSplash" aria-hidden="true"><div class="hero"><div class="orb"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;color:#fff;text-shadow:0 0 12px #fff,0 0 28px #c5a5ff;line-height:1">✦</span></div></div></div>
 <div class="app">
 <aside class="sidebar" id="sidebar">
 <div class="logo"><div class="logo-icon brand-icon"><img src="/05850A86-2888-413E-AE24-B650D4009436.png" alt=""></div>ChatGPTR</div>
@@ -966,7 +997,7 @@ html[data-app-theme=light] #askSelection{background:#fff;color:#252333}
 <input type="file" id="file" accept=".txt,.md,.csv,.json,.js,.html,.css,.py,.xml,.log" hidden onchange="attachFile(this)">
 <button class="tool-btn" id="webSearch" aria-pressed="false" onclick="this.classList.toggle('selected');this.setAttribute('aria-pressed',String(this.classList.contains('selected')))">◎ Поиск</button>
 <button class="tool-btn" id="reason" onclick="this.classList.toggle('selected')">◈ Reasoning</button>
-<button class="tool-btn" onclick="startVoice()">🎙</button>
+<button class="tool-btn" onclick="startVoice()" aria-label="Голосовой режим">🎙</button>
 </div>
 <button class="send" id="send" onclick="sendMessage()">↑</button>
 </div>
@@ -976,7 +1007,7 @@ html[data-app-theme=light] #askSelection{background:#fff;color:#252333}
 </div>
 </main>
 </div>
-<dialog id="settingsDialog" aria-labelledby="settingsTitle"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button id="settingsBack" onclick="showSettings('home')" aria-label="Назад">‹</button><h2 id="settingsTitle">Настройки</h2><button onclick="document.getElementById('settingsDialog').close()" aria-label="Закрыть">✕</button></div><div id="settingsBody"></div></dialog><dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Общая память ChatGPTR и CodexR на этом устройстве.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
+<dialog id="voiceDialog" aria-labelledby="voiceTitle"><header><span id="voiceTitle">ChatGPTR</span><button id="voiceCC" aria-label="Субтитры" aria-pressed="false">CC</button></header><div id="voiceCenter"><div id="voiceOrb" aria-hidden="true"><span id="voiceSymbol">✦</span></div><div id="voiceStatus" role="status">Подключение…</div><div id="voiceCaption" hidden></div></div><footer><button id="voiceMic" aria-label="Выключить микрофон" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/><path class="mutedLine" d="M3 3l18 18"/></svg></button><button id="voiceEnd" aria-label="Завершить разговор"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></footer><p id="voicePrivacy">Распознанный текст отправляется серверу ИИ.</p></dialog><dialog id="settingsDialog" aria-labelledby="settingsTitle"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button id="settingsBack" onclick="showSettings('home')" aria-label="Назад">‹</button><h2 id="settingsTitle">Настройки</h2><button onclick="document.getElementById('settingsDialog').close()" aria-label="Закрыть">✕</button></div><div id="settingsBody"></div></dialog><dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Общая память ChatGPTR и CodexR на этом устройстве.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
 const API_URL="https://chatgptr-api.onrender.com/api/chat";
 let history=[];
 let chats=[],activeChat=null;
@@ -1336,12 +1367,55 @@ answer.textContent="Не удалось получить ответ от ИИ. "
 busy=false;document.getElementById("send").disabled=false;
 document.getElementById("content").scrollTop=document.getElementById("content").scrollHeight;
 }
+let voiceSession=null;
 function startVoice(){
-const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!Speech){alert("Голосовой ввод не поддерживается этим браузером.");return}
-const recognition=new Speech();recognition.lang="ru-RU";recognition.start();
-recognition.onresult=e=>{document.getElementById("prompt").value=e.results[0][0].transcript};
+ if(busy||voiceSession)return;
+ const d=document.getElementById("voiceDialog"),status=document.getElementById("voiceStatus"),caption=document.getElementById("voiceCaption"),mic=document.getElementById("voiceMic"),orb=document.getElementById("voiceOrb"),cc=document.getElementById("voiceCC");
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition,synth=window.speechSynthesis;
+ const v={closed:false,muted:false,rec:null,controller:null,phase:"idle",timer:null,turn:0,mode:window.currentMode||"chat"};voiceSession=v;
+ document.getElementById("prompt").blur();document.getElementById("voiceTitle").textContent=v.mode==="codex"?"CodexR":"ChatGPTR";document.getElementById("voiceSymbol").textContent=v.mode==="codex"?"⌘":"✦";caption.textContent="";caption.hidden=true;cc.setAttribute("aria-pressed","false");
+ function phase(p,label){v.phase=p;orb.dataset.phase=p;status.textContent=label;mic.setAttribute("aria-pressed",String(v.muted));mic.setAttribute("aria-label",v.muted?"Включить микрофон":"Выключить микрофон");mic.classList.toggle("muted",v.muted);}
+ function stop(){clearTimeout(v.timer);const rec=v.rec;v.rec=null;if(rec){rec.onend=null;rec.onresult=null;rec.onerror=null;try{rec.abort()}catch{}}}
+ function close(){if(v.closed)return;v.closed=true;v.turn++;stop();v.controller?.abort();synth?.cancel();voiceSession=null;busy=false;document.getElementById("send").disabled=false;if(d.open)d.close();}
+ v.close=close;
+ function listen(){
+  if(v.closed||v.muted||v.phase==="waiting"||v.phase==="speaking"||v.rec)return;
+  if(!Speech){v.muted=true;phase("idle","Распознавание речи недоступно в этом браузере.");return}
+  let text="",submitted=false;const rec=new Speech();v.rec=rec;rec.lang="ru-RU";rec.continuous=false;rec.interimResults=true;
+  function submit(){if(submitted||v.closed||v.muted||v.rec!==rec||!text.trim())return;submitted=true;stop();ask(text.trim());}
+  rec.onstart=()=>{if(v.rec===rec)phase("listening","Слушаю…")};
+  rec.onresult=e=>{if(v.rec!==rec)return;text=Array.from(e.results,x=>x[0].transcript).join(" ");caption.textContent=text;clearTimeout(v.timer);if(Array.from(e.results).every(x=>x.isFinal))submit();else v.timer=setTimeout(submit,1700);};
+  rec.onerror=e=>{if(v.rec!==rec)return;stop();v.muted=true;phase("idle",e.error==="not-allowed"?"Разреши доступ к микрофону в Safari.":"Распознавание остановлено. Нажми на микрофон.");};
+  rec.onend=()=>{if(v.rec!==rec)return;if(text.trim()){submit();return}stop();v.muted=true;phase("idle","Нажми на микрофон, чтобы продолжить.");};
+  try{phase("listening","Подключаю микрофон…");rec.start()}catch{stop();v.muted=true;phase("idle","Нажми на микрофон для запуска.");}
+ }
+ function speak(reply){
+  if(v.closed)return;if(!synth||!window.SpeechSynthesisUtterance){v.muted=true;phase("idle","Озвучивание недоступно. Ответ сохранён в чате.");return}
+  const turn=v.turn,utter=new SpeechSynthesisUtterance(reply);utter.lang="ru-RU";const russian=synth.getVoices().find(x=>x.lang.toLowerCase().startsWith("ru"));if(russian)utter.voice=russian;v.utter=utter;
+  utter.onend=()=>{if(v.closed||turn!==v.turn)return;phase("idle",v.muted?"Микрофон выключен":"Слушаю…");if(!v.muted)listen()};
+  utter.onerror=()=>{if(v.closed||turn!==v.turn)return;v.muted=true;phase("idle","Не удалось озвучить ответ. Нажми на микрофон.")};
+  phase("speaking","Отвечаю…");try{synth.speak(utter)}catch{v.muted=true;phase("idle","Озвучивание недоступно.")}
+ }
+ async function ask(message){
+  if(v.closed)return;const turn=++v.turn;phase("waiting","Думаю…");caption.textContent=message;
+  const controller=new AbortController();v.controller=controller;const timeout=setTimeout(()=>controller.abort(),120000);
+  try{
+   let reply=memoryCommand(message);
+   if(reply===null){const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,body:JSON.stringify({message,history:history.slice(-20),mode:v.mode,memory:[...(memoryEnabled()?readLongMemory():[]),...(getPrefs().name?["Предпочитаемое обращение: "+getPrefs().name]:[]),...(getPrefs().style?["Предпочитаемый стиль ответов: "+getPrefs().style]:[])]})});
+   if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();reply=data.reply||data.response;}
+   if(v.closed||turn!==v.turn)return;if(typeof reply!=="string"||!reply.trim())throw Error("Empty response");
+   history.push({role:"user",content:message},{role:"assistant",content:reply});saveMemory();renderConversation();caption.textContent=reply;speak(reply);
+  }catch(e){if(!v.closed&&turn===v.turn){v.muted=true;phase("idle","Не удалось получить ответ. Нажми на микрофон.");}}finally{clearTimeout(timeout);}
+ }
+ mic.onclick=()=>{if(v.closed)return;if(v.phase==="speaking"){v.turn++;synth?.cancel();v.muted=false;phase("idle","Слушаю…");listen();return}v.muted=!v.muted;if(v.muted){stop();phase(v.phase==="waiting"?"waiting":"idle",v.phase==="waiting"?"Думаю…":"Микрофон выключен");}else if(v.phase!=="waiting"){phase("idle","Слушаю…");listen()}else phase("waiting","Думаю…");};
+ document.getElementById("voiceEnd").onclick=close;cc.onclick=()=>{caption.hidden=!caption.hidden;cc.setAttribute("aria-pressed",String(!caption.hidden));};
+ d.oncancel=e=>{e.preventDefault();close()};d.onclose=close;
+ try{d.showModal()}catch{voiceSession=null;return}
+ busy=true;document.getElementById("send").disabled=true;
+ if(synth){try{synth.resume()}catch{}}listen();
 }
+document.addEventListener("visibilitychange",()=>{if(document.hidden)voiceSession?.close()});
+
 restoreMemory();
 applyPrefs();
 
