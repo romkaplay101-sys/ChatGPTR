@@ -921,6 +921,14 @@ function memoryCommand(message){
  if(match){const fact=match[1].trim();if(fact.length>500)return "Сократи запись до 500 символов.";const a=readLongMemory();if(a.includes(fact))return "Это уже сохранено.";if(a.length>=100)return "Память заполнена (100 записей).";localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify([...a,fact]));return "Запомнил: "+fact}
  return null;
 }
+function autoRemember(message){
+ const fact=message.trim();
+ if(fact.length>200 || /[?\n]|парол|секрет|токен|паспорт|адрес|телефон|диагноз|болезн|религи|политик|карт[аыу]|ключ/i.test(fact))return false;
+ if(!/^(меня зовут|мой любимый (цвет|фильм|жанр)|моя любимая (игра|книга)|я предпочитаю|мое хобби|моё хобби)\s+[^.!?]+[.!]?$/i.test(fact))return false;
+ const a=readLongMemory();if(a.length>=100||a.includes(fact))return false;
+ if(!confirm("Сохранить в долговременной памяти?\n"+fact))return false;
+ localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify([...a,fact]));return true;
+}
 async function sendMessage(){
 if(busy)return;
 const input=document.getElementById("prompt");
@@ -936,6 +944,7 @@ const answer=addMessage("assistant","Думаю...");
 try{
 let reply=memoryCommand(message);
 if(reply===null){
+try{autoRemember(message)}catch(e){console.warn('Memory save failed',e)}
 const response=await fetch(API_URL,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
