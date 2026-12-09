@@ -1062,7 +1062,7 @@ html[data-app-theme=light] .workspaceDialog{background:linear-gradient(145deg,#f
 </div>
 </main>
 </div>
-<dialog id="voiceDialog" aria-labelledby="voiceTitle"><header><span id="voiceTitle">ChatGPTR</span><button id="voiceCC" aria-label="Субтитры" aria-pressed="false">CC</button></header><div id="voiceCenter"><div id="voiceOrb" aria-hidden="true"><span id="voiceSymbol">✦</span></div><div id="voiceStatus" role="status">Подключение…</div><div id="voiceCaption" hidden></div></div><footer><button id="voiceMic" aria-label="Выключить микрофон" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/><path class="mutedLine" d="M3 3l18 18"/></svg></button><button id="voiceEnd" aria-label="Завершить разговор"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></footer><p id="voicePrivacy">Распознанный текст отправляется серверу ИИ.</p></dialog><dialog id="projectsDialog" class="workspaceDialog" aria-labelledby="projectsTitle"><header><h2 id="projectsTitle">Проекты</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();createProject()"><label for="projectName">Название нового проекта</label><input id="projectName" maxlength="80" placeholder="Например, мой сайт" required><button type="submit" class="workspacePrimary">＋ Создать проект</button></form><div id="projectList"></div><p class="workspaceNote">Чаты каждого проекта хранятся отдельно и синхронизируются с аккаунтом. Общая память ИИ остаётся доступной.</p></dialog><dialog id="effortDialog" class="workspaceDialog" aria-labelledby="effortTitle"><header><h2 id="effortTitle">Режим мышления</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><button class="effortOption" data-effort="auto" onclick="chooseEffort('auto')"><span><strong>Auto</strong><small>Автоматический выбор глубины</small></span><span class="effortState"></span></button><button class="effortOption" data-effort="instant" onclick="chooseEffort('instant')"><span><strong>Instant</strong><small>Быстрые ответы</small></span><span class="effortState"></span></button><button class="effortOption" data-effort="thinking" onclick="chooseEffort('thinking')"><span><strong>Thinking</strong><small>Глубокое мышление · Plus</small></span><span class="effortState"></span></button><button class="effortOption" data-effort="pro" onclick="chooseEffort('pro')"><span><strong>Pro</strong><small>Максимальная глубина · Extra</small></span><span class="effortState"></span></button><button class="workspacePrimary" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close();openPlans()">Тарифы ChatGPTR</button></dialog><dialog id="plansDialog" class="workspaceDialog" aria-labelledby="plansTitle"><header><h2 id="plansTitle">Подписки ChatGPTR</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><p id="subscriptionStatus" role="status"></p><section class="planCard"><h3>ChatGPTR Free</h3><strong class="planPrice">0 ₽</strong><p>Auto и Instant</p><button data-plan="free" disabled>Оплата пока недоступна</button></section><section class="planCard"><h3>ChatGPTR Plus</h3><strong class="planPrice">299 ₽ / месяц</strong><p>Все возможности Free и Thinking</p><button data-plan="plus" disabled>Оплата пока недоступна</button></section><section class="planCard"><h3>ChatGPTR Extra</h3><strong class="planPrice">499 ₽ / месяц</strong><p>Все возможности Plus и Pro</p><button data-plan="extra" disabled>Оплата пока недоступна</button></section><p class="workspaceNote">Приём платежей ещё не подключён. Деньги не списываются. Все режимы используют GPT-OSS 20B с разной глубиной рассуждений; для фото доступны Auto и Instant.</p></dialog><dialog id="profileDialog" class="workspaceDialog" aria-labelledby="profileTitle"><header><h2 id="profileTitle">Мой профиль</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();saveProfile()"><label for="profileInput">Твоё имя</label><input id="profileInput" maxlength="80" placeholder="Как к тебе обращаться"><label for="profileStyle">Стиль ответов</label><select id="profileStyle"><option value="">Обычный</option><option value="Кратко">Краткий</option><option value="Подробно">Подробный</option></select><button type="submit" class="workspacePrimary">Сохранить</button></form><p id="accountEmail" class="workspaceNote"></p><button type="button" style="width:100%" onclick="this.closest('dialog').close();openPlans()">Моя подписка</button><p id="syncStatus" role="status" class="workspaceNote">Облачная синхронизация</p><button type="button" onclick="runSync()" style="width:100%;margin-top:8px">Синхронизировать сейчас</button><button type="button" id="syncResolve" hidden onclick="resolveCloud()" style="width:100%;margin-top:8px">Разрешить конфликт данных</button><button type="button" onclick="signOutAccount()" style="width:100%;margin-top:8px">Выйти из аккаунта</button><p class="workspaceNote">Имя и стиль передаются ИИ при запросе. Чаты, проекты, память и настройки синхронизируются с аккаунтом. Без интернета изменения сохраняются в браузере.</p></dialog><dialog id="settingsDialog" aria-labelledby="settingsTitle"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button id="settingsBack" onclick="showSettings('home')" aria-label="Назад">‹</button><h2 id="settingsTitle">Настройки</h2><button onclick="document.getElementById('settingsDialog').close()" aria-label="Закрыть">✕</button></div><div id="settingsBody"></div></dialog><dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Общая память ChatGPTR и CodexR на этом устройстве.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
+<dialog id="voiceDialog" aria-labelledby="voiceTitle"><header><span id="voiceTitle">ChatGPTR</span><button id="voiceCC" aria-label="Субтитры" aria-pressed="false">CC</button></header><div id="voiceCenter"><div id="voiceOrb" aria-hidden="true"><span id="voiceSymbol">✦</span></div><div id="voiceStatus" role="status">Подключение…</div><div id="voiceCaption" hidden></div></div><footer><button id="voiceMic" aria-label="Выключить микрофон" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/><path class="mutedLine" d="M3 3l18 18"/></svg></button><button id="voiceEnd" aria-label="Завершить разговор"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></footer><p id="voicePrivacy">Распознанный текст отправляется серверу ИИ.</p></dialog><dialog id="projectsDialog" class="workspaceDialog" aria-labelledby="projectsTitle"><header><h2 id="projectsTitle">Проекты</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();createProject()"><label for="projectName">Название нового проекта</label><input id="projectName" maxlength="80" placeholder="Например, мой сайт" required><button type="submit" class="workspacePrimary">＋ Создать проект</button></form><div id="projectList"></div><p class="workspaceNote">Чаты каждого проекта хранятся отдельно и синхронизируются с аккаунтом. Общая память ИИ остаётся доступной.</p></dialog><dialog id="effortDialog" class="workspaceDialog" aria-labelledby="effortTitle"><header><h2 id="effortTitle">Режим мышления</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><button class="effortOption" data-effort="auto" onclick="chooseEffort('auto')"><span><strong>Auto</strong><small>Автоматический выбор глубины</small></span><span class="effortState"></span></button><button class="effortOption" data-effort="instant" onclick="chooseEffort('instant')"><span><strong>Instant</strong><small>Быстрые ответы</small></span><span class="effortState"></span></button><button class="effortOption" data-effort="thinking" onclick="chooseEffort('thinking')"><span><strong>Thinking</strong><small>Глубокое мышление · Plus</small></span><span class="effortState"></span></button><button class="effortOption" data-effort="pro" onclick="chooseEffort('pro')"><span><strong>Pro</strong><small>Максимальная глубина · Extra</small></span><span class="effortState"></span></button><button class="workspacePrimary" style="width:100%;margin-top:12px" onclick="this.closest('dialog').close();openPlans()">Тарифы ChatGPTR</button></dialog><dialog id="plansDialog" class="workspaceDialog" aria-labelledby="plansTitle"><header><h2 id="plansTitle">Подписки ChatGPTR</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><p id="subscriptionStatus" role="status"></p><section class="planCard"><h3>ChatGPTR Free</h3><strong class="planPrice">0 ₽</strong><p>Auto и Instant</p><button data-plan="free" disabled>Оплата пока недоступна</button></section><section class="planCard"><h3>ChatGPTR Plus</h3><strong class="planPrice">299 ₽ / месяц</strong><p>Все возможности Free и Thinking</p><button data-plan="plus" disabled>Оплата пока недоступна</button></section><section class="planCard"><h3>ChatGPTR Extra</h3><strong class="planPrice">499 ₽ / месяц</strong><p>Все возможности Plus и Pro</p><button data-plan="extra" disabled>Оплата пока недоступна</button></section><p class="workspaceNote">Приём платежей ещё не подключён. Деньги не списываются. Все режимы используют GPT-OSS 20B с разной глубиной рассуждений; для фото доступны Auto и Instant.</p></dialog><dialog id="profileDialog" class="workspaceDialog" aria-labelledby="profileTitle"><header><h2 id="profileTitle">Мой профиль</h2><button onclick="this.closest('dialog').close()" aria-label="Закрыть">✕</button></header><form onsubmit="event.preventDefault();saveProfile()"><label for="profileInput">Твоё имя</label><input id="profileInput" maxlength="80" placeholder="Как к тебе обращаться"><label for="profileStyle">Стиль ответов</label><select id="profileStyle"><option value="">Обычный</option><option value="Кратко">Краткий</option><option value="Подробно">Подробный</option></select><button type="submit" class="workspacePrimary">Сохранить</button></form><p id="accountEmail" class="workspaceNote"></p><button type="button" style="width:100%" onclick="this.closest('dialog').close();openPlans()">Моя подписка</button><p id="syncStatus" role="status" class="workspaceNote">Облачная синхронизация</p><button type="button" onclick="runSync()" style="width:100%;margin-top:8px">Синхронизировать сейчас</button><button type="button" id="syncResolve" hidden onclick="resolveCloud()" style="width:100%;margin-top:8px">Разрешить конфликт данных</button><button type="button" onclick="signOutAccount()" style="width:100%;margin-top:8px">Выйти из аккаунта</button><p class="workspaceNote">Имя и стиль передаются ИИ при запросе. Чаты, проекты, память и настройки синхронизируются с аккаунтом. Без интернета изменения сохраняются в браузере.</p></dialog><dialog id="settingsDialog" aria-labelledby="settingsTitle"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button id="settingsBack" onclick="showSettings('home')" aria-label="Назад">‹</button><h2 id="settingsTitle">Настройки</h2><button onclick="document.getElementById('settingsDialog').close()" aria-label="Закрыть">✕</button></div><div id="settingsBody"></div></dialog><dialog id="memoryDialog" aria-labelledby="memoryTitle"><div style="display:flex;align-items:center;justify-content:space-between"><h2 id="memoryTitle">Память</h2><button onclick="document.getElementById('memoryDialog').close()" aria-label="Закрыть">✕</button></div><p style="opacity:.75;font-size:13px">Личная память твоего аккаунта, общая для ChatGPTR и CodexR.</p><label class="memrow"><span>Использовать долговременную память</span><input type="checkbox" id="memoryEnabled" onchange="setMemoryEnabled(this.checked)"></label><p style="opacity:.75;font-size:13px">При выключении записи сохраняются, но не используются и не добавляются.</p><div id="memoryEntries"></div><button style="margin-top:16px;color:#ef7777" onclick="clearMemorySettings()">Очистить память</button></dialog><script>
 
 const SUPABASE_URL="https://sfuydsoafeniwzanvsfw.supabase.co";
 const SUPABASE_KEY="sb_publishable_bwfnhC7fDGvfad7k_yKEEA_7J7d6p6e";
@@ -1095,9 +1095,12 @@ async function loadAuthClient(){
  const params=new URLSearchParams(location.hash.slice(1));const access=params.get("access_token"),refreshToken=params.get("refresh_token");
  if(access&&refreshToken){window.history.replaceState(null,"",location.pathname+location.search);const user=await request("user",{},access);accept({access_token:access,refresh_token:refreshToken,user,expires_in:Number(params.get("expires_in"))||3600});if(params.get("type")==="recovery"){recovering=true;authView("change")}}
  else {try{const saved=JSON.parse(localStorage.getItem(key)||localStorage.getItem(oldKey)||"null");if(saved?.access_token&&saved?.refresh_token&&saved?.user?.id){session=saved;store(saved);localStorage.removeItem(oldKey)}}catch{}}
+ // A different login in another tab invalidates this tab's in-memory workspace.
+ window.addEventListener("storage",e=>{if(e.key!==key&&e.key!==null)return;let next=null;try{next=JSON.parse(localStorage.getItem(key)||"null")}catch{}if((next?.user?.id||null)!==(session?.user?.id||null)){session=null;notify("SIGNED_OUT");location.reload();}});
  return {auth};
 }
 
+let accountEpoch=0,activeSend=null;
 let accountId=null,authMode="login",authReady=false,authPending=false,recovering=false;
 
 let syncTimer=null,syncRunning=false,syncAgain=false,syncEpoch=0,syncLoading=false;
@@ -1116,6 +1119,7 @@ const accountStorage={
 function queueSync(delay=900){clearTimeout(syncTimer);if(!accountId||recovering)return;syncTimer=setTimeout(()=>runSync(),delay)}
 async function syncRequest(action,session,extra={}){const r=await authFetch("https://chatgptr-api.onrender.com/api/sync",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({action,...extra}),cache:"no-store"});if(!r.ok)throw Object.assign(Error("Sync failed"),{status:r.status});return r.json()}
 function applyCloud(id,data){
+ if(!accountId||id!==accountId)return;
  const prefix=syncPrefix(id),local=localSnapshot(id);syncLoading=true;
  try{for(const k of Object.keys(local))if(!(k in data))localStorage.removeItem(prefix+k);
  for(const [k,v] of Object.entries(data))if(syncKey(k)&&typeof v==="string")localStorage.setItem(prefix+k,v);
@@ -1189,7 +1193,7 @@ function renderPlan(){
  document.querySelectorAll("[data-effort]").forEach(b=>{const e=b.dataset.effort;b.querySelector(".effortState").textContent=allowedEffort(e)?(e===selectedEffort()?"✓":""):"🔒";b.setAttribute("aria-pressed",String(e===selectedEffort()))});
  document.querySelectorAll("[data-plan]").forEach(b=>{b.textContent=planVerified&&b.dataset.plan===currentPlan?"Текущий тариф":b.dataset.plan==="free"?"Бесплатный тариф":"Оплата пока недоступна";b.disabled=true});
 }
-async function authHeaders(){const headers={"Content-Type":"application/json"};if(authClient){const {data:{session}}=await authClient.auth.getSession();if(session?.user?.id===accountId)headers.Authorization="Bearer "+session.access_token}return headers}
+async function authHeaders(expected=accountId){if(!expected||!authClient)throw Error("Войди в аккаунт.");const {data:{session}}=await authClient.auth.getSession();if(accountId!==expected||session?.user?.id!==expected||!session.access_token)throw Error("Аккаунт изменился.");return {"Content-Type":"application/json",Authorization:"Bearer "+session.access_token}}
 async function refreshPlan(){
  const id=accountId,request=++planRequest;if(!id)return;
  try{const response=await authFetch("https://chatgptr-api.onrender.com/api/subscription",{headers:await authHeaders(),cache:"no-store"});if(!response.ok)throw Error("Plan unavailable");const data=await response.json();if(accountId!==id||request!==planRequest)return;currentPlan=["plus","extra"].includes(data.plan)?data.plan:"free";planExpires=data.expiresAt||null;planVerified=true;}
@@ -1219,7 +1223,7 @@ function authView(mode){setAuthPasswordVisible(false);
 function showAuth(){document.getElementById("authGate").hidden=false;document.querySelector(".app").inert=true;}
 function applyAccount(session){
  const next=session?.user?.id||null;
- if(accountId!==next){resetPlan();clearTimeout(syncTimer);syncEpoch++;syncLoading=true;document.getElementById("syncResolve").hidden=true;if(typeof voiceSession!=="undefined")voiceSession?.close();for(const d of document.querySelectorAll("dialog[open]"))d.close();accountId=next;activeProject=null;window.currentMode="chat";document.getElementById("prompt").value="";clearAttachment();window.switchMode("chat");restoreMemory();applyPrefs();syncLoading=false;queueSync(0);if(next)refreshPlan();}
+ if(accountId!==next){showAuth();accountEpoch++;activeSend?.abort();activeSend=null;busy=false;document.getElementById("send").disabled=false;window.getSelection()?.removeAllRanges();document.getElementById("askSelection")?.setAttribute("hidden","");document.getElementById("attachMenu").classList.remove("open");resetPlan();clearTimeout(syncTimer);syncEpoch++;syncLoading=true;document.getElementById("syncResolve").hidden=true;if(typeof voiceSession!=="undefined")voiceSession?.close();for(const d of document.querySelectorAll("dialog[open]"))d.close();accountId=next;activeProject=null;window.currentMode="chat";document.getElementById("prompt").value="";clearAttachment();window.switchMode("chat");restoreMemory();applyPrefs();syncLoading=false;queueSync(0);if(next)refreshPlan();}
  document.getElementById("accountEmail").textContent=session?.user?.email||"";
  if(next&&!recovering){document.getElementById("authGate").hidden=true;document.querySelector(".app").inert=false;document.getElementById("authPassword").value="";}else showAuth();
 }
@@ -1248,7 +1252,7 @@ async function initAuth(){
  showAuth();authView("login");authNotice("Подключение к авторизации…");
  try{
  authClient=await loadAuthClient();
- authClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){recovering=true;authView("change");}if(event==="SIGNED_OUT"){recovering=false;authView("login");}setTimeout(()=>{try{applyAccount(session)}catch(e){showAuth();authNotice("Не удалось открыть профиль. Обнови страницу.")}},0);});
+ authClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){recovering=true;authView("change");}if(event==="SIGNED_OUT"){recovering=false;authView("login");}try{applyAccount(session)}catch(e){showAuth();authNotice("Не удалось открыть профиль. Обнови страницу.")}});
  const {data,error}=await authTimeout(authClient.auth.getSession());if(error)throw error;
  authReady=true;document.getElementById("authSubmit").disabled=false;applyAccount(data.session);authNotice("");
  }catch{authNotice("Не удалось подключиться к Supabase. Проверь интернет или VPN и обнови страницу.");document.getElementById("authRetry").hidden=false;}
@@ -1262,7 +1266,7 @@ function memoryKey(){return "chatgptr_memory_"+(window.currentMode||"chat")+(act
 function chatsKey(){return memoryKey()+"_chats_v1"}
 function persistChats(){try{accountStorage.setItem(chatsKey(),JSON.stringify({chats,activeChat}))}catch(e){console.warn("Chat storage failed",e)}}
 function saveMemory(){
-  if(!history.length)return;
+  if(!accountId||!history.length)return;
   let c=chats.find(x=>x.id===activeChat);
   if(!c){c={id:Date.now().toString(36)+Math.random().toString(36).slice(2),title:(history.find(x=>x.role==="user")?.content||"Новый чат").slice(0,70),messages:[]};chats.unshift(c);activeChat=c.id}
   c.messages=history.slice();c.updated=Date.now();persistChats();renderHistory();
@@ -1369,12 +1373,14 @@ function addAnswerActions(element,text){
  make("Повторить запрос","M20 7v5h-5 M20 12a8 8 0 1 0-2 6",()=>{if(busy)return;const items=[...document.querySelectorAll("#chat .message")];const idx=items.indexOf(element.closest(".message"));const prev=items.slice(0,idx).reverse().find(x=>x.classList.contains("user"));if(prev){const input=document.getElementById("prompt");input.value=prev.querySelector(".msg-body > div:last-child").textContent.split("\n📎 ")[0];resizeInput(input);input.focus()}});
  element.after(bar);
 }
-async function streamText(element,text){
+async function streamText(element,text,valid=()=>true){
+ if(!valid())return;
   const content=document.getElementById("content");
   if(getPrefs().motion===false||matchMedia("(prefers-reduced-motion: reduce)").matches){renderCodeBlocks(element,text);return}
   const chars=Array.from(text);
   const step=Math.max(4,Math.ceil(chars.length/220));
   for(let i=step;i<chars.length;i+=step){
+    if(!valid())return;
     const nearBottom=content.scrollHeight-content.scrollTop-content.clientHeight<100;
     let partial=chars.slice(0,i).join("");
     const fences=partial.match(/\x60{3}/g)||[];
@@ -1583,12 +1589,12 @@ async function readSearchResponse(response,panel){
  while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const lines=buffer.split("\n");buffer=lines.pop();lines.forEach(handle)}buffer+=decoder.decode();if(buffer.trim())handle(buffer);if(!result)throw new Error("Ответ не получен");return result;
 }
 async function sendMessage(){
-if(busy)return;
-const input=document.getElementById("prompt");
+if(busy||!accountId||recovering)return;
+const owner=accountId,epoch=accountEpoch,controller=new AbortController();const valid=()=>accountId===owner&&accountEpoch===epoch&&!controller.signal.aborted;const input=document.getElementById("prompt");
 const file=selectedFile;
 const message=input.value.trim()||(file?"Проанализируй прикреплённый файл.":"");
 if(!message)return;
-busy=true;document.getElementById("send").disabled=true;
+activeSend=controller;busy=true;document.getElementById("send").disabled=true;
 document.getElementById("welcome").style.display="none";
 document.getElementById("codexWelcome").style.display="none";
 const chat=document.getElementById("chat");chat.style.display="flex";
@@ -1603,13 +1609,14 @@ waiting.append(pulse);waiting.setAttribute("aria-label","Думаю…");answer.
 const searching=document.getElementById("webSearch").classList.contains("selected");let panel=null;
 try{
 const attachment=await prepareAttachment(file);
+if(!valid())return;
 let reply=attachment?null:memoryCommand(message);
 if(reply===null){
 try{autoRemember(message)}catch(e){console.warn('Memory save failed',e)}
 if(searching){panel=document.createElement("div");panel.className="searchProgress";const spin=document.createElement("span");spin.className="searchSpin";spin.textContent="";const label=document.createElement("span");label.className="searchShimmer";label.textContent="Поиск в интернете…";panel.append(spin,label);answer.before(panel);answer.textContent="";}
 const response=await fetch(API_URL,{
 method:"POST",
-headers:await authHeaders(),
+headers:await authHeaders(owner),signal:controller.signal,
 body:JSON.stringify({
   message:window.currentMode==="codex"
     ? message
@@ -1620,14 +1627,18 @@ body:JSON.stringify({
 mode:window.currentMode||"chat",effort:selectedEffort()
 })
 });
+if(!valid())return;
 if(!response.ok)await chatFailure(response);
 const data=panel?await readSearchResponse(response,panel):await response.json();
+if(!valid())return;
 if(panel){panel.querySelectorAll(".searchShimmer").forEach(el=>el.classList.remove("searchShimmer"));panel.querySelector(".searchStatus")?.remove();const d=panel.querySelector("details");if(d)d.open=false;else panel.remove();}
 reply=data.reply||data.response||data.content||data.message;
 if(panel&&panel.querySelector("details")&&reply)reply=reply.split(/\n\nИсточники поиска(?: \(Википедия\))?:\n/)[0];
 if(!reply)throw new Error("Сервер не вернул текст ответа");
 }
-await streamText(answer,reply);
+if(!valid())return;
+await streamText(answer,reply,valid);
+if(!valid())return;
 addAnswerActions(answer,reply);
 
 history.push({role:"user",content:displayMessage},{role:"assistant",content:reply});
@@ -1635,18 +1646,17 @@ if(file&&selectedFile===file){clearAttachment()}
 saveMemory();
 
 }catch(error){
+if(!valid())return;
 if(panel)panel.querySelector(".searchStatus")?.remove();if(panel&&!panel.querySelector("details"))panel.textContent="Поиск прерван";
 answer.textContent="Не удалось получить ответ от ИИ. "+error.message+" Проверь подключение сервера.";
-}
-busy=false;document.getElementById("send").disabled=false;
-document.getElementById("content").scrollTop=document.getElementById("content").scrollHeight;
+ }finally{if(activeSend===controller){activeSend=null;busy=false;document.getElementById("send").disabled=false;document.getElementById("content").scrollTop=document.getElementById("content").scrollHeight;}}
 }
 let voiceSession=null;
 function startVoice(){
- if(busy||voiceSession)return;
+ if(busy||voiceSession||!accountId||recovering)return;
  const d=document.getElementById("voiceDialog"),status=document.getElementById("voiceStatus"),caption=document.getElementById("voiceCaption"),mic=document.getElementById("voiceMic"),orb=document.getElementById("voiceOrb"),cc=document.getElementById("voiceCC");
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition,synth=window.speechSynthesis;
- const v={closed:false,muted:false,rec:null,controller:null,phase:"idle",timer:null,turn:0,mode:window.currentMode||"chat"};voiceSession=v;
+ const owner=accountId,epoch=accountEpoch;const v={closed:false,muted:false,rec:null,controller:null,phase:"idle",timer:null,turn:0,mode:window.currentMode||"chat"};voiceSession=v;
  document.getElementById("prompt").blur();document.getElementById("voiceTitle").textContent=v.mode==="codex"?"CodexR":"ChatGPTR";document.getElementById("voiceSymbol").textContent=v.mode==="codex"?"⌘":"✦";caption.textContent="";caption.hidden=true;cc.setAttribute("aria-pressed","false");
  function phase(p,label){v.phase=p;orb.dataset.phase=p;status.textContent=label;mic.setAttribute("aria-pressed",String(v.muted));mic.setAttribute("aria-label",v.muted?"Включить микрофон":"Выключить микрофон");mic.classList.toggle("muted",v.muted);}
  let meterEpoch=0,stream=null,context=null,frame=0,level=0,boundaryTimer=0;
@@ -1692,13 +1702,13 @@ function startVoice(){
   phase("speaking","Отвечаю…");try{synth.speak(utter)}catch{v.muted=true;phase("idle","Озвучивание недоступно.")}
  }
  async function ask(message){
-  if(v.closed)return;const turn=++v.turn;phase("waiting","Думаю…");caption.textContent=message;
+  if(v.closed||owner!==accountId||epoch!==accountEpoch)return;const turn=++v.turn;phase("waiting","Думаю…");caption.textContent=message;
   const controller=new AbortController();v.controller=controller;const timeout=setTimeout(()=>controller.abort(),120000);
   try{
    let reply=memoryCommand(message);
-   if(reply===null){const response=await fetch(API_URL,{method:"POST",headers:await authHeaders(),signal:controller.signal,body:JSON.stringify({message,history:history.slice(-20),mode:v.mode,effort:selectedEffort(),memory:[...(memoryEnabled()?readLongMemory():[]),...(getPrefs().name?["Предпочитаемое обращение: "+getPrefs().name]:[]),...(getPrefs().style?["Предпочитаемый стиль ответов: "+getPrefs().style]:[])]})});
+   if(reply===null){const response=await fetch(API_URL,{method:"POST",headers:await authHeaders(owner),signal:controller.signal,body:JSON.stringify({message,history:history.slice(-20),mode:v.mode,effort:selectedEffort(),memory:[...(memoryEnabled()?readLongMemory():[]),...(getPrefs().name?["Предпочитаемое обращение: "+getPrefs().name]:[]),...(getPrefs().style?["Предпочитаемый стиль ответов: "+getPrefs().style]:[])]})});
    if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();reply=data.reply||data.response;}
-   if(v.closed||turn!==v.turn)return;if(typeof reply!=="string"||!reply.trim())throw Error("Empty response");
+   if(v.closed||turn!==v.turn||owner!==accountId||epoch!==accountEpoch)return;if(typeof reply!=="string"||!reply.trim())throw Error("Empty response");
    history.push({role:"user",content:message},{role:"assistant",content:reply});saveMemory();renderConversation();caption.textContent=reply;speak(reply);
   }catch(e){if(!v.closed&&turn===v.turn){v.muted=true;phase("idle","Не удалось получить ответ. Нажми на микрофон.");}}finally{clearTimeout(timeout);}
  }
