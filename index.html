@@ -911,6 +911,16 @@ async function streamText(element,text){
   }
 }
 
+const LONG_MEMORY_KEY="chatgptr_long_memory_v1";
+function readLongMemory(){try{const a=JSON.parse(localStorage.getItem(LONG_MEMORY_KEY)||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,100):[]}catch{return []}}
+function memoryCommand(message){
+ const m=message.trim();
+ if(/^забудь (всё|все)[.!]?$/i.test(m)){if(!confirm("Очистить долговременную память? История чатов останется."))return "Очистка отменена.";localStorage.removeItem(LONG_MEMORY_KEY);return "Долговременная память очищена."}
+ if(/^что ты обо мне помнишь[?!.]?$/i.test(m)){const a=readLongMemory();return a.length?"Я помню:\n"+a.map((x,i)=>(i+1)+". "+x).join("\n"):"В долговременной памяти пока ничего нет."}
+ const match=m.match(/^запомни(?:,? что|:)?\s+([\s\S]+)$/i);
+ if(match){const fact=match[1].trim();if(fact.length>500)return "Сократи запись до 500 символов.";const a=readLongMemory();if(a.includes(fact))return "Это уже сохранено.";if(a.length>=100)return "Память заполнена (100 записей).";localStorage.setItem(LONG_MEMORY_KEY,JSON.stringify([...a,fact]));return "Запомнил: "+fact}
+ return null;
+}
 async function sendMessage(){
 if(busy)return;
 const input=document.getElementById("prompt");
@@ -924,6 +934,8 @@ input.value="";input.style.height="auto";
 addMessage("user",message);
 const answer=addMessage("assistant","Думаю...");
 try{
+let reply=memoryCommand(message);
+if(reply===null){
 const response=await fetch(API_URL,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -932,13 +944,15 @@ body:JSON.stringify({
     ? message
     : message,
   history:history.slice(-20),
+  memory:readLongMemory(),
 mode:window.currentMode||"chat"
 })
 });
 if(!response.ok)throw new Error("Ошибка сервера: "+response.status);
 const data=await response.json();
-const reply=data.reply||data.response||data.content||data.message;
+reply=data.reply||data.response||data.content||data.message;
 if(!reply)throw new Error("Сервер не вернул текст ответа");
+}
 await streamText(answer,reply);
 requestAnimationFrame(()=>renderCodeBlocks(answer,reply));
 history.push({role:"user",content:message},{role:"assistant",content:reply});
