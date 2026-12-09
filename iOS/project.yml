@@ -15,8 +15,10 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: ChatGPTR
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "0.2.0"
-        CURRENT_PROJECT_VERSION: "2"
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Микрофон нужен для голосового общения с ChatGPTR."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Распознавание речи преобразует твой голос в текст запроса."
+        MARKETING_VERSION: "0.3.0"
+        CURRENT_PROJECT_VERSION: "3"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
     scheme:
