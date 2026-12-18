@@ -220,3 +220,17 @@ html body .workspaceDialog,html[data-app-theme=light] .workspaceDialog,html body
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .welcome .hero .orb,.codex-welcome .hero .orb {animation:none!important;transform:none!important}
 }
+
+/* Explicit canvas colors avoid an inherited dark surface during theme changes. */
+html[data-app-theme=light],html[data-app-theme=light] body {background:#f8f7fb!important}
+html[data-app-theme=light] body .app,html[data-app-theme=light] body .main,
+html[data-app-theme=light] body .content,html[data-app-theme=light] body .composer-wrap {background:#f8f7fb!important}
+html body .sidebar .logo{color:var(--text)!important}
+html body .composer #attachToggle,html body .composer [aria-label="Голосовой режим"]{display:grid;place-items:center;min-width:36px;min-height:38px;font-size:19px}
+html body .composer .send{display:grid;place-items:center}
+@media(max-width:360px) {
+  html body #prompt{font-size:15px;line-height:1.45}
+  #prompt::placeholder{font-size:13px}
+  html body .composer .tool-btn{padding-left:5px;padding-right:5px}
+  .composer-bottom{align-items:flex-end}
+}

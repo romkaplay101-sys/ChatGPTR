@@ -3,7 +3,6 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
-import json
 from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1]
@@ -18,6 +17,7 @@ errors = []
 # behavior affecting the test. The shipped application is unmodified.
 fixture = """
 (() => {
+  if(window.top !== window) return;
   const user = {id: 'test-interface', email: 'test@example.invalid'};
   let cloud = {};
   const nativeFetch = window.fetch.bind(window);
@@ -93,6 +93,8 @@ try:
         page.keyboard.press("Escape")
         page.get_by_role("button",name="Сменить тему").click()
         expect(page.locator("html")).to_have_attribute("data-app-theme","light")
+        expect(page.locator(".main")).to_have_css("background-color","rgb(248, 247, 251)")
+        page.wait_for_timeout(200)
         page.screenshot(path=str(out / "light.png"))
         page.get_by_role("button",name="Сменить тему").click()
         page.locator("#prompt").fill("Привет")

@@ -12,4 +12,4 @@ An everyday Russian-language AI workspace. Keep existing product functions, pers
 - The orb retains a gentle transform-only idle animation. Reduced-motion preferences are respected.
 
 ## Validation
-`index.html` retains all previous element IDs, main application script and feature handlers. `interface.css` is the new visual layer. The Playwright smoke test uses synthetic API responses, not personal account credentials or the live backend; it covers the major interface interactions and phone/desktop layout. Run it before publishing.
+`index.html` retains all previous element IDs, main application logic and feature handlers. `interface.css` is the new visual layer. The Playwright smoke test uses synthetic API responses, not personal account credentials or the live backend; it covers the major interface interactions and phone/desktop layout. Run it before publishing.
