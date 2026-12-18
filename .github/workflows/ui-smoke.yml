@@ -11,14 +11,14 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright==1.51.0
+      - run: pip install playwright==1.62.0
       - run: python -m playwright install --with-deps chromium
       - run: python tests/ui-smoke.py
       - uses: actions/upload-artifact@v4
