@@ -81,7 +81,7 @@ async function send() {
     scrollArea.scrollTop = scrollArea.scrollHeight;
 
     try {
-        const response = await fetch('/api/chat', {
+        const response = await fetch('https://chatgptr-api.onrender.com/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ message, history: conversation })
