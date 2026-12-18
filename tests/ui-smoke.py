@@ -13,39 +13,43 @@ url = f"http://127.0.0.1:{server.server_port}/"
 out = root / "ui-screenshots"
 out.mkdir(exist_ok=True)
 user = {"id": "test-interface", "email": "test@example.invalid"}
-cloud = {}
 errors = []
-
-def mock(route):
-    address = route.request.url
-    if not address.startswith("https://chatgptr-api.onrender.com/"):
-        route.abort()
-        return
-    response = {}
-    if address.endswith("/auth/login"):
-        response = {"user":user, "access_token":"synthetic-token", "refresh_token":"synthetic-refresh", "expires_at":9999999999}
-    elif address.endswith("/auth/user"):
-        response = user
-    elif address.endswith("/subscription"):
-        response = {"plan":"free"}
-    elif address.endswith("/sync"):
-        data = route.request.post_data_json or {}
-        if data.get("action") == "write":
-            cloud.clear()
-            cloud.update(data.get("data") or {})
-        response = {"data":cloud,"revision":1}
-    elif address.endswith("/chat"):
-        response = {"reply":"Тестовый ответ интерфейса.\n\n**Готово!**"}
-    route.fulfill(status=200, headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"*"}, content_type="application/json", body=json.dumps(response))
+# Use an in-page network fixture to avoid cross-origin browser preflight
+# behavior affecting the test. The shipped application is unmodified.
+fixture = """
+(() => {
+  const user = {id: 'test-interface', email: 'test@example.invalid'};
+  let cloud = {};
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = async (input, options = {}) => {
+    const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+    if (url.origin === location.origin) return nativeFetch(input, options);
+    if (url.origin !== 'https://chatgptr-api.onrender.com') throw Error('Offline test');
+    const path = url.pathname;
+    let data = {};
+    if (path === '/api/auth/login') {
+      data = {user, access_token:'synthetic-token', refresh_token:'synthetic-refresh', expires_at:9999999999};
+    } else if (path === '/api/auth/user') data = user;
+    else if (path === '/api/subscription') data = {plan:'free'};
+    else if (path === '/api/sync') {
+      const request = JSON.parse(options.body || '{}');
+      if(request.action === 'write') cloud = request.data || {};
+      data = {data:cloud, revision:1};
+    } else if (path === '/api/chat') data = {reply:'Тестовый ответ интерфейса.\\n\\n**Готово!**'};
+    return new Response(JSON.stringify(data), {status:200, headers:{'Content-Type':'application/json'}});
+  };
+  localStorage.setItem('cg_whats_new_test-interface','9999-12-31-99');
+})();
+"""
 
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         context = browser.new_context(viewport={"width":1366,"height":768}, reduced_motion="reduce")
-        context.route("https://**", mock)
+        context.route("https://**", lambda route: route.abort())
         page = context.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.add_init_script("localStorage.setItem('cg_whats_new_test-interface','9999-12-31-99')")
+        page.add_init_script(fixture)
         page.goto(url)
         expect(page.locator("#authSubmit")).to_be_enabled(timeout=10000)
         page.screenshot(path=str(out / "login.png"))
