@@ -48,6 +48,7 @@ try:
         context = browser.new_context(viewport={"width":1366,"height":768}, reduced_motion="reduce")
         context.route("https://**", lambda route: route.abort())
         page = context.new_page()
+        page.set_default_timeout(10000)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.add_init_script(fixture)
         page.goto(url)
@@ -63,6 +64,10 @@ try:
         expect(page.locator("#welcome")).to_be_visible()
         expect(page.locator("#modeButton")).to_contain_text("Free",timeout=10000)
         page.screenshot(path=str(out / "desktop.png"))
+        for width,height in [(390,844),(320,667)]:
+            page.set_viewport_size({"width":width,"height":height})
+            page.screenshot(path=str(out / f"mobile-{width}.png"))
+        page.set_viewport_size({"width":1366,"height":768})
 
         page.locator("#modeButton").click()
         expect(page.locator("#modeMenu")).to_be_visible()
@@ -77,7 +82,7 @@ try:
         expect(page.locator("#attachToggle")).to_have_attribute("aria-expanded","false")
         page.locator(".sidebar-tools summary").click()
         expect(page.locator(".sidebar-tools")).to_have_attribute("open","")
-        page.get_by_text("Калькулятор",exact=True).first.click()
+        page.locator(".sidebar-tools .nav").filter(has_text="Калькулятор").click()
         expect(page.locator("#calcDialog")).to_be_visible()
         page.locator("#calcInput").fill("2+2")
         page.locator("#calcDialog button[type=submit]").click()
